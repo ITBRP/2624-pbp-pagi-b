@@ -1,0 +1,1 @@
+var base_url = "http://php.test/kampus/belajargit-pagi-b/pbp/be/";

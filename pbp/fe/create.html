@@ -31,6 +31,7 @@
 </form>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="env.js"></script>
 
 <script>
     $('#myForm').on('submit', function (e) {
@@ -38,7 +39,7 @@
         let formData = new FormData(this);
 
         $.ajax({
-            url: 'http://php.test/kampus/belajargit-pagi-b/pbp/be/create.php', // ganti sesuai endpoint API kamu
+            url: base_url+'create.php', // ganti sesuai endpoint API kamu
             type: 'POST',
             data: formData,
             processData: false, // biarkan browser kirim apa adanya (FormData)
