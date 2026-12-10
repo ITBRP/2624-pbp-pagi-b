@@ -18,7 +18,10 @@
     <span class="error car_price" style="color: red;"></span><br>
 
     <label for="">Car Transmission</label><br>
-    <input type="text" name="car_transmission" placeholder=""><br>
+    <select name="car_transmission">
+        <option value="manual">Manual</option>
+        <option value="automatic">Otomatis</option>
+    </select>
     <span class="error car_transmission" style="color: red;"></span><br>
 
     <label for="">Car Photo</label><br>
@@ -35,7 +38,7 @@
         let formData = new FormData(this);
 
         $.ajax({
-            url: 'https://php.test/kampus/belajargit-pagi-b/pbp/be/create.php', // ganti sesuai endpoint API kamu
+            url: 'http://php.test/kampus/belajargit-pagi-b/pbp/be/create.php', // ganti sesuai endpoint API kamu
             type: 'POST',
             data: formData,
             processData: false, // biarkan browser kirim apa adanya (FormData)
