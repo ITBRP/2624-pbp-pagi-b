@@ -32,7 +32,7 @@ $data = [];
 while ($row = $result->fetch_assoc()) {
     // Jika ada cover, bentuk URL
     if (!empty($row['photo'])) {
-        $row['photo_url'] = "http://php.test/kampus/belajargit-pagi-b/pbp/be/img/" . $row['photo'];
+        $row['photo_url'] = $base_url."img/" . $row['photo'];
     }
     $data[] = $row;
 }
