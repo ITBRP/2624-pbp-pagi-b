@@ -1,0 +1,60 @@
+
+<a href="select.html">Lihat Data</a>
+<form id="myForm">
+    <label for="">Car Brand</label><br>
+    <input type="text" name="car_brand" placeholder=""><br>
+    <span class="error car_brand" style="color: red;"></span><br>
+
+    <label for="">Car Model</label><br>
+    <input type="text" name="car_model" placeholder=""><br>
+    <span class="error car_model" style="color: red;"></span><br>
+
+    <label for="">Car year</label><br>
+    <input type="text" name="car_year" placeholder=""><br>
+    <span class="error car_year" style="color: red;"></span><br>
+
+    <label for="">Car Price</label><br>
+    <input type="text" name="car_price" placeholder=""><br>
+    <span class="error car_price" style="color: red;"></span><br>
+
+    <label for="">Car Transmission</label><br>
+    <input type="text" name="car_transmission" placeholder=""><br>
+    <span class="error car_transmission" style="color: red;"></span><br>
+
+    <label for="">Car Photo</label><br>
+    <input type="file" name="car_photo"><br>
+    <span class="error car_photo" style="color: red;"></span><br>
+    <button type="submit">Kirim</button>
+</form>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<script>
+    $('#myForm').on('submit', function (e) {
+        e.preventDefault();
+        let formData = new FormData(this);
+
+        $.ajax({
+            url: 'https://php.test/kampus/belajargit-pagi-b/pbp/be/create.php', // ganti sesuai endpoint API kamu
+            type: 'POST',
+            data: formData,
+            processData: false, // biarkan browser kirim apa adanya (FormData)
+            contentType: false, // biarkan header otomatis
+            beforeSend: function(){
+                $('.error').text("");
+            },
+            success: function (response) {
+                alert(response.msg);
+                $('#myForm').trigger('reset');
+            },
+            error: function (xhr, responseText) {
+                response = JSON.parse(xhr.responseText);
+
+                Object.entries(response.errors).forEach(([key, val]) => {
+                    $(`.error.${key}`).text(val);
+                });
+            }
+        });
+
+    });
+</script>
