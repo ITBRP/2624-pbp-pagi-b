@@ -1,4 +1,5 @@
 <?php
+// Ambil satu mobil untuk mengisi form di edit.html.
 header("Content-Type: application/json; charset=UTF-8");
 
 // CEK METHOD
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 // CEK ID
+// Baca id dari bagian ?id= pada URL dan periksa apakah nilainya bilangan bulat.
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
     http_response_code(400);
@@ -36,6 +38,7 @@ if (!$result) {
     exit();
 }
 
+// ID bersifat unik, jadi cukup ambil satu baris dengan nama kolom sebagai kunci.
 $row = $result->fetch_assoc();
 if (!$row) {
     http_response_code(404);
@@ -46,6 +49,7 @@ if (!$row) {
     exit();
 }
 
+// Database menyimpan nama file. Browser memerlukan alamat gambar untuk menampilkan pratinjau.
 $row['photo_url'] = '';
 if (!empty($row['photo'])) {
     $row['photo_url'] = $base_url . 'assets/img/' . rawurlencode($row['photo']);

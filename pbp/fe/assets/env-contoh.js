@@ -2,4 +2,5 @@
 // Edit hanya env.js. Jangan hapus atau ubah file contoh.
 // URL ini dihitung dari halaman HTML di fe. Naik ke pbp, lalu masuk ke be.
 // Biarkan seperti ini jika folder fe dan be masih berdampingan.
+// Misalnya, base_url + "select.php" mengarahkan permintaan ke ../be/select.php.
 var base_url = "../be/";

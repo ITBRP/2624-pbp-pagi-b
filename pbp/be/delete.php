@@ -1,4 +1,5 @@
 <?php
+// Hapus satu mobil sesuai ID yang dipilih pada tabel di select.html.
 header("Content-Type: application/json; charset=UTF-8");
 
 // CEK METHOD
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
 }
 
 // CEK ID
+// Baca id dari bagian ?id= pada URL dan periksa apakah nilainya bilangan bulat.
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
     http_response_code(400);
@@ -36,6 +38,7 @@ if (!$result) {
     exit();
 }
 
+// Simpan nama gambar sebelum barisnya dihapus dari database.
 $row = $result->fetch_assoc();
 if (!$row) {
     http_response_code(404);
@@ -59,6 +62,7 @@ if (!$result) {
 }
 
 // HAPUS FILE JIKA ADA
+// Setelah DELETE berhasil, cari file gambar di folder assets/img pada server.
 $fileLama = __DIR__ . '/assets/img/' . basename($row['photo'] ?? '');
 if (is_file($fileLama)) {
     unlink($fileLama);

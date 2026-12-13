@@ -1,4 +1,5 @@
 <?php
+// Simpan mobil baru dari form create.html dan kirim hasilnya dalam format JSON.
 header("Content-Type: application/json; charset=UTF-8");
 
 // CEK METHOD
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // CEK PAYLOAD
+// Kumpulkan pesan per kolom. Jika car_brand salah, kirim pesannya dengan kunci brand.
 $errors = [];
 
 if(!isset($_POST['car_brand']) || !is_string($_POST['car_brand'])){
@@ -69,6 +71,7 @@ if(isset($_FILES['car_photo']) && $_FILES['car_photo']['error'] !== UPLOAD_ERR_N
     if($file['error'] !== UPLOAD_ERR_OK){
         $errors['photo'] = 'Gambar gagal diunggah';
     }else{
+        // Cocokkan ekstensi dengan jenis file yang terbaca dari isi gambar.
         $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'];
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if(!isset($allowed[$fileExt]) || mime_content_type($file['tmp_name']) !== $allowed[$fileExt]){
@@ -79,6 +82,7 @@ if(isset($_FILES['car_photo']) && $_FILES['car_photo']['error'] !== UPLOAD_ERR_N
     }
 }
 
+// Kirim semua kesalahan sekaligus dan hentikan proses sebelum menyimpan perubahan.
 if(count($errors) > 0){
     http_response_code(400);
     echo json_encode([
@@ -92,6 +96,7 @@ if(count($errors) > 0){
 include('assets/env.php');
 
 if($statusPhoto){
+    // Beri nama acak agar file dengan nama asli yang sama tidak saling menimpa.
     $namaPhoto = bin2hex(random_bytes(16)) . '.' . $fileExt;
     if(!move_uploaded_file($file['tmp_name'], __DIR__ . '/assets/img/' . $namaPhoto)){
         http_response_code(500);
@@ -106,12 +111,14 @@ $sql = "
     VALUES (?, ?, ?, ?, ?, ?)
 ";
 
+// Urutan nilai pada mysqli_stmt_execute mengikuti urutan tanda tanya di query.
 $stmt = mysqli_prepare($koneksi, $sql);
 $result = false;
 if($stmt){
     $result = mysqli_stmt_execute($stmt, [$car_brand, $car_model, $car_year, $car_price, $car_transmission, $namaPhoto]);
 }
 
+// Jika query gagal, hapus gambar baru yang telanjur diunggah.
 if(!$result){
     if($statusPhoto){
         unlink(__DIR__ . '/assets/img/' . $namaPhoto);

@@ -1,3 +1,4 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/belajargit-pagi-b/pbp/fe/select.html (sesuaikan nama folder proyek). Halaman ini menampilkan daftar mobil. -->
 <!doctype html>
 <html lang="id">
 <head>
@@ -32,6 +33,7 @@
                                 <th>Aksi</th>
                             </tr>
                         </thead>
+                        <!-- Setelah API mengirim data, jQuery menambahkan satu baris untuk setiap mobil. -->
                         <tbody></tbody>
                     </table>
                 </div>
@@ -49,6 +51,7 @@
                 type: "GET",
                 success: function(res){
                     let tbody = $('#myTable tbody');
+                    // Kosongkan tabel agar baris tidak tampil dua kali saat data dimuat ulang.
                     tbody.empty();
 
                     if(res.data.length == 0){
@@ -91,7 +94,9 @@
             });
         }
 
+        // Tombol Hapus baru muncul setelah data dimuat. Tangkap kliknya melalui document.
         $(document).on('click', '.btn-hapus', function(){
+            // Gunakan ID dari tombol yang diklik agar hanya data pada baris itu yang dihapus.
             let idData = $(this).attr('id');
 
             if(confirm("Anda yakin menghapus data?")){

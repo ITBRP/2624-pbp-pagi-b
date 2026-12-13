@@ -1,4 +1,5 @@
 <?php
+// Kirim daftar mobil ke tabel di select.html, mulai dari ID terbesar.
 header("Content-Type: application/json; charset=UTF-8");
 
 // CEK METHOD
@@ -15,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 include('assets/env.php');
 
 // Bentuk URL gambar langsung di query.
+// Jika photo terisi, CONCAT menggabungkan alamat folder dan nama file menjadi photo_url.
 $urlGambar = $koneksi->real_escape_string($base_url . 'assets/img/');
 $q = "
     SELECT *,
@@ -36,6 +38,7 @@ if (!$result) {
 $data = $result->fetch_all(MYSQLI_ASSOC);
 
 // JIKA DATA KOSONG
+// Daftar kosong tetap dikirim sebagai array agar frontend bisa memeriksa panjangnya.
 if (count($data) == 0) {
     echo json_encode([
         'status' => 'success',

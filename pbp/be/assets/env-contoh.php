@@ -14,4 +14,5 @@ $koneksi->set_charset('utf8mb4');
 
 // URL gambar otomatis mengikuti alamat server dan letak folder be.
 // Contoh URL backend di XAMPP adalah http://localhost/belajargit-pagi-b/pbp/be/
+// HTTP_HOST berisi alamat server. dirname mengambil lokasi folder dari alamat file PHP yang dijalankan.
 $base_url = 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']) . '/';
