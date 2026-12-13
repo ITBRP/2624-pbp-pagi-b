@@ -3,4 +3,5 @@
 // URL ini dihitung dari halaman HTML di fe. Naik ke pbp, lalu masuk ke be.
 // Biarkan seperti ini jika folder fe dan be masih berdampingan.
 // Misalnya, base_url + "select.php" mengarahkan permintaan ke ../be/select.php.
+// Pertahankan garis miring terakhir karena kode AJAX langsung menambahkan nama file PHP.
 var base_url = "../be/";

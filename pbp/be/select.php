@@ -1,10 +1,13 @@
 <?php
 // Kirim daftar mobil ke tabel di select.html, mulai dari ID terbesar.
+// Header ini memberi tahu jQuery bahwa isi respons berupa JSON dengan teks UTF-8.
 header("Content-Type: application/json; charset=UTF-8");
 
-// CEK METHOD
+// API ini menerima GET untuk membaca daftar.
+// Jika metode lain dipakai, kirim status 405. exit() menghentikan PHP agar proses di bawah tidak ikut berjalan.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
+    // json_encode mengubah array PHP menjadi teks JSON. echo mengirimnya ke pemanggil API.
     echo json_encode([
         'status' => 'error',
         'msg' => 'Method tidak diizinkan'
@@ -12,18 +15,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-// QUERY AMBIL SEMUA DATA
+// Gunakan koneksi MySQL dan alamat backend yang dibuat di env.php.
 include('assets/env.php');
 
-// Bentuk URL gambar langsung di query.
-// Jika photo terisi, CONCAT menggabungkan alamat folder dan nama file menjadi photo_url.
+// Siapkan alamat folder gambar. real_escape_string menangani karakter khusus saat alamat dimasukkan ke SQL.
+// Jika nama file kosong, IF mengembalikan teks kosong untuk photo_url.
 $urlGambar = $koneksi->real_escape_string($base_url . 'assets/img/');
+// CONCAT menyambung alamat folder dengan nama file. AS memberi hasilnya nama photo_url.
+// ORDER BY id DESC menempatkan ID terbesar di baris pertama.
 $q = "
     SELECT *,
            IF(photo != '', CONCAT('$urlGambar', photo), '') AS photo_url
     FROM cars
     ORDER BY id DESC
 ";
+// Jalankan SELECT. Jika MySQL gagal menjalankannya, beri tahu pemanggil lewat status 500.
 $result = $koneksi->query($q);
 if (!$result) {
     http_response_code(500);
@@ -35,6 +41,7 @@ if (!$result) {
 }
 
 // Ambil semua baris sebagai array dengan nama kolom sebagai kunci.
+// Contohnya, $data[0]['brand'] membaca nilai brand pada baris pertama jika ada data.
 $data = $result->fetch_all(MYSQLI_ASSOC);
 
 // JIKA DATA KOSONG
@@ -48,7 +55,7 @@ if (count($data) == 0) {
     exit();
 }
 
-// BERHASIL AMBIL DATA
+// Status 200 menandakan permintaan berhasil. jQuery membaca daftar ini melalui res.data.
 http_response_code(200);
 echo json_encode([
     'status' => 'success',
