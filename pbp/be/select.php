@@ -1,51 +1,48 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
-// CEK METHOD HARUS GET
+// CEK METHOD
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode([
         'status' => 'error',
         'msg' => 'Method tidak diizinkan'
     ]);
-    exit;
+    exit();
 }
 
-// KONEKSI DATABASE
-include('env.php');
+// QUERY AMBIL SEMUA DATA
+include('assets/env.php');
 
-// CEK KONEKSI ERROR
-if ($koneksi->connect_error) {
+// Bentuk URL gambar langsung di query.
+$urlGambar = $koneksi->real_escape_string($base_url . 'assets/img/');
+$q = "
+    SELECT *,
+           IF(photo != '', CONCAT('$urlGambar', photo), '') AS photo_url
+    FROM cars
+    ORDER BY id DESC
+";
+$result = $koneksi->query($q);
+if (!$result) {
     http_response_code(500);
     echo json_encode([
         'status' => 'error',
         'msg' => 'Server error'
     ]);
-    exit;
+    exit();
 }
 
-// QUERY AMBIL SEMUA DATA
-$q = "SELECT * FROM cars ORDER BY id DESC";
-$result = $koneksi->query($q);
-$data = [];
-
-while ($row = $result->fetch_assoc()) {
-    // Jika ada cover, bentuk URL
-    if (!empty($row['photo'])) {
-        $row['photo_url'] = $base_url."img/" . $row['photo'];
-    }
-    $data[] = $row;
-}
+// Ambil semua baris sebagai array dengan nama kolom sebagai kunci.
+$data = $result->fetch_all(MYSQLI_ASSOC);
 
 // JIKA DATA KOSONG
 if (count($data) == 0) {
-    http_response_code(200);
     echo json_encode([
         'status' => 'success',
         'msg' => 'Tidak ada data',
         'data' => []
     ]);
-    exit;
+    exit();
 }
 
 // BERHASIL AMBIL DATA

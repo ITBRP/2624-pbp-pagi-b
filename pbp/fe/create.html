@@ -1,64 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Mobil | PBP Pagi B</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Pagi B</div>
+                        <h1 class="h3 mb-4">Tambah Mobil</h1>
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_brand">Merek</label>
+                                <input type="text" class="form-control" id="car_brand" name="car_brand">
+                                <div class="error brand small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_model">Model</label>
+                                <input type="text" class="form-control" id="car_model" name="car_model">
+                                <div class="error model small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_year">Tahun</label>
+                                <input type="text" class="form-control" id="car_year" name="car_year">
+                                <div class="error year small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_price">Harga (Rp)</label>
+                                <input type="text" class="form-control" id="car_price" name="car_price">
+                                <div class="error price small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_transmission">Transmisi</label>
+                                <select class="form-select" id="car_transmission" name="car_transmission">
+                                    <option value="">Pilih transmisi</option>
+                                    <option value="manual">Manual</option>
+                                    <option value="automatic">Otomatis</option>
+                                </select>
+                                <div class="error transmission small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="car_photo">Foto (opsional)</label>
+                                <input type="file" class="form-control" id="car_photo" name="car_photo">
+                                <div class="form-text">JPG, JPEG atau PNG.</div>
+                                <div class="error photo small text-danger"></div>
+                            </div>
+                            <button id="simpan" type="submit" class="btn btn-primary">Simpan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Lihat Data</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<a href="select.html">Lihat Data</a>
-<form id="myForm">
-    <label for="">Car Brand</label><br>
-    <input type="text" name="car_brand" placeholder=""><br>
-    <span class="error car_brand" style="color: red;"></span><br>
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
 
-    <label for="">Car Model</label><br>
-    <input type="text" name="car_model" placeholder=""><br>
-    <span class="error car_model" style="color: red;"></span><br>
-
-    <label for="">Car year</label><br>
-    <input type="text" name="car_year" placeholder=""><br>
-    <span class="error car_year" style="color: red;"></span><br>
-
-    <label for="">Car Price</label><br>
-    <input type="text" name="car_price" placeholder=""><br>
-    <span class="error car_price" style="color: red;"></span><br>
-
-    <label for="">Car Transmission</label><br>
-    <select name="car_transmission">
-        <option value="manual">Manual</option>
-        <option value="automatic">Otomatis</option>
-    </select>
-    <span class="error car_transmission" style="color: red;"></span><br>
-
-    <label for="">Car Photo</label><br>
-    <input type="file" name="car_photo"><br>
-    <span class="error car_photo" style="color: red;"></span><br>
-    <button type="submit">Kirim</button>
-</form>
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="env.js"></script>
-
-<script>
-    $('#myForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = new FormData(this);
-
-        $.ajax({
-            url: base_url+'create.php', // ganti sesuai endpoint API kamu
-            type: 'POST',
-            data: formData,
-            processData: false, // biarkan browser kirim apa adanya (FormData)
-            contentType: false, // biarkan header otomatis
-            beforeSend: function(){
-                $('.error').text("");
-            },
-            success: function (response) {
-                alert(response.msg);
-                $('#myForm').trigger('reset');
-            },
-            error: function (xhr, responseText) {
-                response = JSON.parse(xhr.responseText);
-
-                Object.entries(response.errors).forEach(([key, val]) => {
-                    $(`.error.${key}`).text(val);
-                });
-            }
+            $.ajax({
+                url: base_url+'create.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                success: function (response) {
+                    alert(response.msg);
+                    $('#myForm').trigger('reset');
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if(response && response.errors){
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    }else{
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
         });
-
-    });
-</script>
+    </script>
+</body>
+</html>

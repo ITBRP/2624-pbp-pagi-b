@@ -1,142 +1,138 @@
-<?php 
+<?php
 header("Content-Type: application/json; charset=UTF-8");
-// cek method
-// cek payload
-// insert ke db
 
-if(!$_SERVER['REQUEST_METHOD'] == 'POST'){
+// CEK METHOD
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode([
         'status' => 'error',
-        'msg' => 'method salah',
+        'msg' => 'Method tidak diizinkan'
     ]);
     exit();
 }
 
+// CEK PAYLOAD
 $errors = [];
 
-// cek paylod
-if(!isset($_POST['car_brand'])){
-    $errors['car_brand'] = 'car_brand is required';
+if(!isset($_POST['car_brand']) || !is_string($_POST['car_brand'])){
+    $errors['brand'] = 'car_brand is required';
 }else{
-    $car_brand = $_POST['car_brand'];
-    if(strlen($car_brand) < 2){
-        $errors['car_brand'] = 'minimal 2 karakter';
+    $car_brand = trim($_POST['car_brand']);
+    if(mb_strlen($car_brand) < 2 || mb_strlen($car_brand) > 50){
+        $errors['brand'] = 'Merek harus 2 sampai 50 karakter';
     }
 }
 
-if(!isset($_POST['car_model'])){
-    $errors['car_model'] = 'car_model is required';
+if(!isset($_POST['car_model']) || !is_string($_POST['car_model'])){
+    $errors['model'] = 'car_model is required';
 }else{
-    $car_model = $_POST['car_model'];
-    if($car_model==''){
-        $errors['car_model'] = 'tidak boleh kosong';
-    }else{
-        if(!preg_match('/^[a-zA-Z0-9]+$/', $car_model)){
-            $errors['car_model'] = 'tidak boleh karakter spesial';
-        }
+    $car_model = trim($_POST['car_model'], ' ');
+    // \p{L} mencakup huruf beraksen, misalnya é.
+    if(!preg_match('/^[\p{L}\d ]{1,50}$/uD', $car_model)){
+        $errors['model'] = 'Model wajib diisi, maksimal 50 karakter berupa huruf, angka dan spasi';
     }
-    
 }
 
-if(!isset($_POST['car_year'])){
-    $errors['car_year'] = 'car_year is required';
+if(!isset($_POST['car_year']) || !is_string($_POST['car_year'])){
+    $errors['year'] = 'car_year is required';
 }else{
     $car_year = $_POST['car_year'];
-    if($car_year==''){
-        $errors['car_year'] = 'tidak boleh kosong';
-    }else{
-        if(!preg_match('/^[0-9]{4}$/', $car_year)){ 
-            $errors['car_year'] = 'format tahun salah';
-        }else{
-            if($car_year<1990 || $car_year > date('Y')){
-                $errors['car_year'] = 'tahun minimal 1990 sampai tahun ini';
-            }
-        }
+    if(!preg_match('/^[0-9]{4}$/D', $car_year) || $car_year < 1990 || $car_year > date('Y')){
+        $errors['year'] = 'Tahun harus 4 digit dari 1990 sampai tahun ini';
     }
-    
 }
 
-if(!isset($_POST['car_price'])){
-    $errors['car_price'] = 'car_price is required';
+if(!isset($_POST['car_price']) || !is_string($_POST['car_price'])){
+    $errors['price'] = 'car_price is required';
 }else{
     $car_price = $_POST['car_price'];
-    if($car_price==''){
-        $errors['car_price'] = 'tidak boleh kosong';
-    }else{
-        if(!preg_match('/^[0-9]+$/', $car_price)){ 
-            $errors['car_price'] = 'format angka salah';
-        }
+    if(!preg_match('/^[0-9]+$/D', $car_price) || $car_price < 1 || $car_price > 2147483647){
+        $errors['price'] = 'Harga harus bilangan bulat antara 1 dan 2147483647';
     }
-    
 }
 
-if(!isset($_POST['car_transmission'])){
-    $errors['car_transmission'] = 'car_transmission is required';
+if(!isset($_POST['car_transmission']) || !is_string($_POST['car_transmission'])){
+    $errors['transmission'] = 'car_transmission is required';
 }else{
     $car_transmission = $_POST['car_transmission'];
-    if($car_transmission==''){
-        $errors['car_transmission'] = 'tidak boleh kosong';
-    }else{
-        if($car_transmission !== 'manual' && $car_transmission !== 'automatic'){ 
-            $errors['car_transmission'] = 'transmission salah';
-        }
+    if(!in_array($car_transmission, ['manual', 'automatic'])){
+        $errors['transmission'] = 'Pilih transmisi manual atau otomatis';
     }
-    
 }
 
+// CEK FILE
 $statusPhoto = false;
 $namaPhoto = '';
-$fileExt = '';
 
-if (isset($_FILES['car_photo'])) {
-
-    // User memilih file
-    if ($_FILES['car_photo']['error'] !== UPLOAD_ERR_NO_FILE) {
-        $allowed = ['jpg', 'jpeg', 'png'];
-        $fileName = $_FILES['car_photo']['name'];//photomobil.jpg
-        $fileExt  = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-        if (!in_array($fileExt, $allowed)) {
-            $errors['car_photo'] = "File harus jpg, jpeg atau png";
-        } else {
-            $statusPhoto = true; // photo valid, siap disave
+if(isset($_FILES['car_photo']) && $_FILES['car_photo']['error'] !== UPLOAD_ERR_NO_FILE){
+    $file = $_FILES['car_photo'];
+    if($file['error'] !== UPLOAD_ERR_OK){
+        $errors['photo'] = 'Gambar gagal diunggah';
+    }else{
+        $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'];
+        $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        if(!isset($allowed[$fileExt]) || mime_content_type($file['tmp_name']) !== $allowed[$fileExt]){
+            $errors['photo'] = 'File harus JPG, JPEG atau PNG';
+        }else{
+            $statusPhoto = true;
         }
     }
-
 }
 
-if(count($errors)>0){
+if(count($errors) > 0){
     http_response_code(400);
     echo json_encode([
         'status' => 'error',
-        'msg' => 'data error',
+        'msg' => 'Data error',
         'errors' => $errors
     ]);
     exit();
 }
 
-include('env.php');
+include('assets/env.php');
 
 if($statusPhoto){
-    $namaPhoto = md5(date('dmyhis')) . "." . $fileExt;
-    $sql = "
-        INSERT INTO cars (brand, model, year, price, transmission, photo) 
-        VALUES('$car_brand','$car_model',$car_year,$car_price,'$car_transmission','$namaPhoto')
-    ";
-    move_uploaded_file($_FILES['car_photo']['tmp_name'], 'img/' . $namaPhoto);
-}else{
-    $sql = "
-        INSERT INTO cars (brand, model, year, price, transmission) 
-        VALUES('$car_brand','$car_model',$car_year,$car_price,'$car_transmission')
-    ";
+    $namaPhoto = bin2hex(random_bytes(16)) . '.' . $fileExt;
+    if(!move_uploaded_file($file['tmp_name'], __DIR__ . '/assets/img/' . $namaPhoto)){
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'msg' => 'Gambar gagal disimpan']);
+        exit();
+    }
 }
 
-mysqli_query($koneksi, $sql);
+// INSERT DATA
+$sql = "
+    INSERT INTO cars (brand, model, year, price, transmission, photo)
+    VALUES (?, ?, ?, ?, ?, ?)
+";
 
+$stmt = mysqli_prepare($koneksi, $sql);
+$result = false;
+if($stmt){
+    $result = mysqli_stmt_execute($stmt, [$car_brand, $car_model, $car_year, $car_price, $car_transmission, $namaPhoto]);
+}
+
+if(!$result){
+    if($statusPhoto){
+        unlink(__DIR__ . '/assets/img/' . $namaPhoto);
+    }
+    http_response_code(500);
+    echo json_encode([
+        'status' => 'error',
+        'msg' => 'Server error'
+    ]);
+    exit();
+}
+
+$urlPhoto = '';
+if($namaPhoto != ''){
+    $urlPhoto = $base_url . 'assets/img/' . rawurlencode($namaPhoto);
+}
+
+http_response_code(201);
 echo json_encode([
     'status' => 'success',
-    'msg' => 'proses success',
+    'msg' => 'Process success',
     'data' => [
         'id' => $koneksi->insert_id,
         'brand' => $car_brand,
@@ -145,5 +141,6 @@ echo json_encode([
         'price' => $car_price,
         'transmission' => $car_transmission,
         'photo' => $namaPhoto,
+        'photo_url' => $urlPhoto
     ]
 ]);
