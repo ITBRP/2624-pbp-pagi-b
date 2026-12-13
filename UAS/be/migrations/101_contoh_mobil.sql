@@ -1,0 +1,1 @@
+INSERT IGNORE INTO mobil(nomor_polisi,model,transmisi,tarif_per_hari) VALUES ('BK 1234 AB','Avanza','Manual',350000),('BK 2010 AA','Brio','Otomatis',320000),('BK 8776 KL','Innova','Otomatis',475000),('BK 3456 CD','Ayla','Manual',280000);

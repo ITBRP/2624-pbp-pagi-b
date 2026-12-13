@@ -1,0 +1,1 @@
+INSERT IGNORE INTO pelanggan(kode_pelanggan,nama,telepon,alamat) VALUES ('PL-001','Dina Putri','08120000011','Jl. Melati 2'),('PL-002','Ari Hadi','08120000012','Jl. Mawar 7'),('PL-003','Beni Putra','08120000013','Jl. Kenanga 9');
