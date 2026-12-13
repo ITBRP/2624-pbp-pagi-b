@@ -1,4 +1,4 @@
-// Rute bersama. Setiap empat kode membuka satu fitur.
+// Setiap fitur menghubungkan empat tugas dan satu contoh uji GET.
 var daftarModul = [
     {
         "nama": "Profil petugas",
@@ -11,7 +11,13 @@ var daftarModul = [
         "path": "akun/profil",
         "grup": "Akun",
         "baca": "Profil saya",
-        "aksi": "Perbarui profil"
+        "aksi": "Perbarui profil",
+        "parameter": "",
+        "kolom": [
+            "username",
+            "nama",
+            "telepon"
+        ]
     },
     {
         "nama": "Aktivitas masuk",
@@ -24,7 +30,12 @@ var daftarModul = [
         "path": "akun/aktivitas",
         "grup": "Akun",
         "baca": "Riwayat login",
-        "aksi": "Ganti password"
+        "aksi": "Ganti password",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "waktu_masuk"
+        ]
     },
     {
         "nama": "Katalog mobil",
@@ -37,7 +48,14 @@ var daftarModul = [
         "path": "mobil/katalog",
         "grup": "Mobil",
         "baca": "Daftar armada",
-        "aksi": "Tambah mobil"
+        "aksi": "Tambah mobil",
+        "parameter": "?q=Avanza",
+        "kolom": [
+            "id",
+            "nomor_polisi",
+            "model",
+            "tarif_per_hari"
+        ]
     },
     {
         "nama": "Tarif mobil",
@@ -50,7 +68,13 @@ var daftarModul = [
         "path": "mobil/detail",
         "grup": "Mobil",
         "baca": "Detail kendaraan",
-        "aksi": "Edit tarif dan model"
+        "aksi": "Edit tarif dan model",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "model",
+            "tarif_per_hari"
+        ]
     },
     {
         "nama": "Foto kendaraan",
@@ -63,7 +87,13 @@ var daftarModul = [
         "path": "mobil/foto",
         "grup": "Mobil",
         "baca": "Armada tanpa foto",
-        "aksi": "Unggah foto"
+        "aksi": "Unggah foto",
+        "parameter": "?q=Avanza",
+        "kolom": [
+            "id",
+            "nomor_polisi",
+            "model"
+        ]
     },
     {
         "nama": "Administrasi armada",
@@ -76,7 +106,13 @@ var daftarModul = [
         "path": "mobil/hapus",
         "grup": "Mobil",
         "baca": "Mobil tanpa transaksi",
-        "aksi": "Hapus kendaraan"
+        "aksi": "Hapus kendaraan",
+        "parameter": "?q=Innova",
+        "kolom": [
+            "id",
+            "model",
+            "nomor_polisi"
+        ]
     },
     {
         "nama": "Data pelanggan",
@@ -89,7 +125,13 @@ var daftarModul = [
         "path": "pelanggan/daftar",
         "grup": "Pelanggan",
         "baca": "Daftar pelanggan",
-        "aksi": "Tambah pelanggan"
+        "aksi": "Tambah pelanggan",
+        "parameter": "?q=Dina",
+        "kolom": [
+            "id",
+            "kode_pelanggan",
+            "nama"
+        ]
     },
     {
         "nama": "Kontak pelanggan",
@@ -102,7 +144,13 @@ var daftarModul = [
         "path": "pelanggan/detail",
         "grup": "Pelanggan",
         "baca": "Detail pelanggan",
-        "aksi": "Edit kontak"
+        "aksi": "Edit kontak",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama",
+            "telepon"
+        ]
     },
     {
         "nama": "Administrasi pelanggan",
@@ -115,7 +163,13 @@ var daftarModul = [
         "path": "pelanggan/hapus",
         "grup": "Pelanggan",
         "baca": "Pelanggan tanpa sewa",
-        "aksi": "Hapus pelanggan"
+        "aksi": "Hapus pelanggan",
+        "parameter": "?q=Beni",
+        "kolom": [
+            "id",
+            "kode_pelanggan",
+            "nama"
+        ]
     },
     {
         "nama": "Penyewaan mobil",
@@ -128,7 +182,13 @@ var daftarModul = [
         "path": "sewa/baru",
         "grup": "Penyewaan",
         "baca": "Armada tersedia",
-        "aksi": "Catat penyewaan"
+        "aksi": "Catat penyewaan",
+        "parameter": "?transmisi=Manual",
+        "kolom": [
+            "id",
+            "model",
+            "tarif_per_hari"
+        ]
     },
     {
         "nama": "Perpanjangan sewa",
@@ -141,7 +201,14 @@ var daftarModul = [
         "path": "sewa/durasi",
         "grup": "Penyewaan",
         "baca": "Sewa aktif",
-        "aksi": "Perpanjang sewa"
+        "aksi": "Perpanjang sewa",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "model",
+            "durasi_hari",
+            "total"
+        ]
     },
     {
         "nama": "Pengembalian mobil",
@@ -154,7 +221,14 @@ var daftarModul = [
         "path": "kembali/proses",
         "grup": "Pengembalian",
         "baca": "Transaksi belum selesai",
-        "aksi": "Catat pengembalian"
+        "aksi": "Catat pengembalian",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "mobil_id",
+            "tanggal_mulai",
+            "tarif"
+        ]
     },
     {
         "nama": "Perawatan kendaraan",
@@ -167,7 +241,13 @@ var daftarModul = [
         "path": "servis/jadwal",
         "grup": "Servis",
         "baca": "Mobil perlu servis",
-        "aksi": "Mulai servis"
+        "aksi": "Mulai servis",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "nomor_polisi",
+            "model"
+        ]
     },
     {
         "nama": "Penyelesaian servis",
@@ -180,7 +260,13 @@ var daftarModul = [
         "path": "servis/selesai",
         "grup": "Servis",
         "baca": "Servis berjalan",
-        "aksi": "Selesaikan servis"
+        "aksi": "Selesaikan servis",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "model",
+            "tanggal_mulai"
+        ]
     },
     {
         "nama": "Kinerja kendaraan",
@@ -193,7 +279,13 @@ var daftarModul = [
         "path": "laporan/armada",
         "grup": "Laporan",
         "baca": "Statistik armada",
-        "aksi": "Cetak pemakaian mobil"
+        "aksi": "Cetak pemakaian mobil",
+        "parameter": "",
+        "kolom": [
+            "model",
+            "jumlah_sewa",
+            "total_hari"
+        ]
     },
     {
         "nama": "Pendapatan rental",
@@ -206,6 +298,12 @@ var daftarModul = [
         "path": "laporan/pendapatan",
         "grup": "Laporan",
         "baca": "Pendapatan harian",
-        "aksi": "Cetak pendapatan periode"
+        "aksi": "Cetak pendapatan periode",
+        "parameter": "",
+        "kolom": [
+            "tanggal_kembali",
+            "transaksi",
+            "pendapatan"
+        ]
     }
 ];
