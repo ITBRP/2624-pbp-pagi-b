@@ -65,7 +65,7 @@ const idHewan = parameterAlamat.get('id');
 
 // Isi form dengan data lama
 $.ajax({
-  url: alamatBackend + 'select_by_id.php?id=' + idHewan,
+  url: base_url + 'select_by_id.php?id=' + idHewan,
   method: 'GET',
   success: function (jawaban) {
     const hewan = jawaban.data;
@@ -90,7 +90,7 @@ $('#form_hewan').submit(function (kejadian) {
   $('.text-danger').text('');
 
   $.ajax({
-    url: alamatBackend + 'update.php?id=' + idHewan,
+    url: base_url + 'update.php?id=' + idHewan,
     method: 'POST',
     data: new FormData(this),
     processData: false,

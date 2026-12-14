@@ -1,1 +1,1 @@
-const alamatBackend = '../be/';
+var base_url = "../be/";

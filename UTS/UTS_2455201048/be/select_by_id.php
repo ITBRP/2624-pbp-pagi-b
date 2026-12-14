@@ -1,58 +1,43 @@
 <?php
+// Mengambil satu data
 ini_set('display_errors', '0');
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=UTF-8');
 
 // Mengirim jawaban JSON lalu menghentikan program
 function kirimRespons($kodeHttp, $isiRespons)
 {
     http_response_code($kodeHttp);
     echo json_encode($isiRespons);
-    exit;
+    exit();
 }
 
-// Menolak metode yang salah
-if ($_SERVER['REQUEST_METHOD'] != 'GET') {
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     kirimRespons(405, ['status' => 'error', 'msg' => 'Method tidak diizinkan']);
 }
 
-// ID harus berupa angka bulat positif
-$idHewan = '';
-if (isset($_GET['id']) && is_string($_GET['id'])) {
-    $idHewan = $_GET['id'];
-}
-if (!preg_match('/^[1-9][0-9]*$/D', $idHewan)) {
+// ID harus bilangan bulat positif
+$idHewan = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$idHewan || $idHewan < 1) {
     kirimRespons(400, ['status' => 'error', 'msg' => 'ID tidak valid']);
 }
 
-// Menyiapkan satu data sebelum dikirim
-function rapikanData($data, $alamatBackend)
-{
-    $data['id'] = (int) $data['id'];
-    $data['malam'] = (int) $data['malam'];
-    $data['foto_url'] = '';
-    if ($data['foto'] != '') {
-        $data['foto_url'] = $alamatBackend . 'assets/img/' . $data['foto'];
-    }
-    return $data;
-}
+include('assets/env.php');
 
-try {
-    require 'assets/env.php';
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    $koneksi = new mysqli($namaServer, $namaPengguna, $kataSandi, $namaDatabase);
-    $koneksi->set_charset('utf8mb4');
-
-    // Cari data berdasarkan ID
-    $perintah = $koneksi->prepare('SELECT * FROM penitipan_hewan WHERE id = ?');
-    $perintah->bind_param('i', $idHewan);
-    $perintah->execute();
-    $dataLama = $perintah->get_result()->fetch_assoc();
-    if (!$dataLama) {
-        kirimRespons(404, ['status' => 'error', 'msg' => 'Data not found']);
-    }
-
-    kirimRespons(200, ['status' => 'success', 'msg' => 'Process success', 'data' => rapikanData($dataLama, $alamatBackend)]);
-} catch (Throwable $kesalahan) {
-    error_log($kesalahan->getMessage());
+// Cari data berdasarkan ID
+$hasil = $koneksi->query("SELECT * FROM penitipan_hewan WHERE id = $idHewan");
+if (!$hasil) {
     kirimRespons(500, ['status' => 'error', 'msg' => 'Server error']);
 }
+$dataHewan = $hasil->fetch_assoc();
+if (!$dataHewan) {
+    kirimRespons(404, ['status' => 'error', 'msg' => 'Data not found']);
+}
+
+$dataHewan['id'] = (int) $dataHewan['id'];
+$dataHewan['malam'] = (int) $dataHewan['malam'];
+$dataHewan['foto_url'] = '';
+if ($dataHewan['foto'] != '') {
+    $dataHewan['foto_url'] = $base_url . 'assets/img/' . rawurlencode($dataHewan['foto']);
+}
+
+kirimRespons(200, ['status' => 'success', 'msg' => 'Process success', 'data' => $dataHewan]);

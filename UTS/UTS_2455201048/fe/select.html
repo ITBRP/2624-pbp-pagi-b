@@ -63,7 +63,7 @@ function buatKartu(hewan) {
 
 function muatDaftar() {
   $.ajax({
-    url: alamatBackend + 'select.php',
+    url: base_url + 'select.php',
     method: 'GET',
     success: function (jawaban) {
       $('#daftar_hewan').empty();
@@ -80,7 +80,7 @@ function muatDaftar() {
 
 function lihatDetail(idHewan) {
   $.ajax({
-    url: alamatBackend + 'select_by_id.php?id=' + idHewan,
+    url: base_url + 'select_by_id.php?id=' + idHewan,
     method: 'GET',
     success: function (jawaban) {
       const hewan = jawaban.data;
@@ -109,7 +109,7 @@ function hapusData(idHewan, namaHewan) {
     return;
   }
   $.ajax({
-    url: alamatBackend + 'delete.php?id=' + idHewan,
+    url: base_url + 'delete.php?id=' + idHewan,
     method: 'DELETE',
     success: function (jawaban) {
       $('#pesan_umum').text(jawaban.msg);

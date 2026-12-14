@@ -62,7 +62,7 @@ $('#form_hewan').submit(function (kejadian) {
   $('.text-danger').text('');
 
   $.ajax({
-    url: alamatBackend + 'create.php',
+    url: base_url + 'create.php',
     method: 'POST',
     data: new FormData(this),
     processData: false,
