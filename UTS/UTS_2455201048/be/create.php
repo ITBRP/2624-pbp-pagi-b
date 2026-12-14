@@ -144,6 +144,6 @@ $dataHewan['malam'] = (int) $dataHewan['malam'];
 $dataHewan['foto_url'] = '';
 if ($dataHewan['foto'] != '') {
     $dataHewan['foto_url'] = $base_url . 'assets/img/' . rawurlencode($dataHewan['foto']);
-}
+} 
 
 kirimRespons(201, ['status' => 'success', 'msg' => 'Process success', 'data' => $dataHewan]);
