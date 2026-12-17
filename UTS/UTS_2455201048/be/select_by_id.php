@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // ID harus bilangan bulat positif
 $idHewan = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$idHewan || $idHewan < 1) {
-    kirimRespons(400, ['status' => 'error', 'msg' => 'ID tidak valid']);
+    kirimRespons(400, ['status' => 'error', 'msg' => 'ID tidak boleh kosong']);
 }
 
 include('assets/env.php');
