@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Pelari</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+    <style> .foto-edit { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; } </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Pendaftaran Lomba Lari</span>
+        <a class="btn btn-outline-light btn-sm" href="select.html">Daftar Peserta</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Edit Pendaftaran Pelari</div>
+                <div class="card-body">
+                    <div id="muat-error"></div>
+                    <form id="form" novalidate enctype="multipart/form-data" class="d-none">
+            <div id="alert-form"></div>
+            <div class="mb-3">
+                <label class="form-label" for="lari_pelari">Nama pelari</label>
+                <input type="text" class="form-control" id="lari_pelari" name="lari_pelari">
+                <div class="invalid-feedback" data-for="pelari"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="lari_nomor">Nomor dada</label>
+                    <input type="text" class="form-control" id="lari_nomor" name="lari_nomor">
+                    <div class="invalid-feedback" data-for="nomor"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="lari_usia">Usia (tahun)</label>
+                    <input type="text" class="form-control" id="lari_usia" name="lari_usia">
+                    <div class="invalid-feedback" data-for="usia"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="lari_jarak">Kategori jarak</label>
+                <select class="form-select" id="lari_jarak" name="lari_jarak">
+                    <option value="5K">5K</option>
+                    <option value="10K" selected>10K</option>
+                    <option value="21K">21K</option>
+                </select>
+                <div class="invalid-feedback" data-for="jarak"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="lari_komunitas">Komunitas atau tim</label>
+                <input type="text" class="form-control" id="lari_komunitas" name="lari_komunitas">
+                <div class="invalid-feedback" data-for="komunitas"></div>
+            </div>
+                        <div class="mb-3">
+                            <label class="form-label d-block">Foto saat ini</label>
+                            <div id="foto-lama" class="text-muted">Tanpa foto</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="lari_potret">Ganti foto peserta (opsional)</label>
+                            <input type="file" class="form-control" id="lari_potret" name="lari_potret">
+                            <div class="invalid-feedback" data-for="potret"></div>
+                            <div class="form-text">Kosongkan jika ingin mempertahankan foto lama. JPG, JPEG, atau PNG, maksimal 2 MB.</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="simpan">Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function esc(s) { return $("<div>").text(s == null ? "" : s).html(); }
+
+function bersihkanError() {
+    $("#form .is-invalid").removeClass("is-invalid");
+    $("#form .invalid-feedback").text("");
+    $("#alert-form").empty();
+}
+
+function tampilkanError(xhr) {
+    var res = xhr.responseJSON;
+    if (res && res.errors) {
+        $.each(res.errors, function (field, pesan) {
+            $("#lari_" + field).addClass("is-invalid");
+            $("#form .invalid-feedback[data-for=" + field + "]").text(pesan);
+        });
+        $("#alert-form").html("<div class=\"alert alert-danger\">Periksa kembali isian yang salah.</div>");
+    } else {
+        var msg = (res && res.msg) ? res.msg : "Tidak dapat terhubung ke server.";
+        $("#alert-form").html("<div class=\"alert alert-danger\">" + esc(msg) + "</div>");
+    }
+}
+
+var id = new URLSearchParams(window.location.search).get("id");
+
+// Isi form dari API detail
+$.ajax({ url: API_URL + "select_by_id.php?id=" + encodeURIComponent(id || ""), method: "GET", dataType: "json" })
+.done(function (res) {
+    var r = res.data;
+    $("#lari_pelari").val(r.pelari);
+    $("#lari_nomor").val(r.nomor);
+    $("#lari_usia").val(r.usia);
+    $("#lari_jarak").val(r.jarak);
+    $("#lari_komunitas").val(r.komunitas);
+    if (r.potret_url) {
+        $("#foto-lama").html("<img class=\"foto-edit\" src=\"" + esc(r.potret_url) + "\" alt=\"Foto " + esc(r.pelari) + "\">");
+    }
+    $("#form").removeClass("d-none");
+})
+.fail(function (xhr) {
+    var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : "Tidak dapat terhubung ke server.";
+    $("#muat-error").html("<div class=\"alert alert-danger\">Gagal memuat data: " + esc(msg) + "</div><a href=\"select.html\" class=\"btn btn-outline-secondary\">Kembali ke daftar</a>");
+});
+
+$("#form").on("submit", function (e) {
+    e.preventDefault();
+    bersihkanError();
+    $("#simpan").prop("disabled", true);
+    $.ajax({
+        url: API_URL + "update.php?id=" + encodeURIComponent(id),
+        method: "POST",
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        dataType: "json"
+    })
+    .done(function () { window.location.href = "select.html"; })
+    .fail(tampilkanError)
+    .always(function () { $("#simpan").prop("disabled", false); });
+});
+</script>
+</body>
+</html>
