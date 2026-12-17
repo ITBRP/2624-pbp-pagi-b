@@ -30,7 +30,7 @@ if (!$hasil) {
 }
 $dataHewan = $hasil->fetch_assoc();
 if (!$dataHewan) {
-    kirimRespons(404, ['status' => 'error', 'msg' => 'Data not found']);
+    kirimRespons(404, ['status' => 'error', 'msg' => 'ID tidak ditemukan']);
 }
 
 $dataHewan['id'] = (int) $dataHewan['id'];
