@@ -1,0 +1,176 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Jadwal | UTS PBP</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Pagi B</div>
+                        <h1 class="h3 mb-4">Edit Jadwal Lapangan</h1>
+
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="main_lapangan">Lapangan</label>
+                                    <select class="form-select" id="main_lapangan" name="main_lapangan">
+                                        <option value="">Pilih lapangan</option>
+                                        <option value="Utara">Utara</option>
+                                        <option value="Selatan">Selatan</option>
+                                        <option value="Timur">Timur</option>
+                                    </select>
+                                    <div class="error lapangan small text-danger"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="main_mulai">Jam mulai</label>
+                                    <input type="text" class="form-control" id="main_mulai" name="main_mulai" placeholder="Contoh: 18:00">
+                                    <div class="error mulai small text-danger"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="main_tim">Nama tim</label>
+                                    <input type="text" class="form-control" id="main_tim" name="main_tim">
+                                    <div class="error tim small text-danger"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="main_durasi">Lama bermain (jam)</label>
+                                    <input type="number" class="form-control" id="main_durasi" name="main_durasi" min="1" max="3">
+                                    <div class="error durasi small text-danger"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="main_olahraga">Olahraga</label>
+                                    <select class="form-select" id="main_olahraga" name="main_olahraga">
+                                        <option value="">Pilih olahraga</option>
+                                        <option value="Futsal">Futsal</option>
+                                        <option value="Basket">Basket</option>
+                                        <option value="Voli">Voli</option>
+                                    </select>
+                                    <div class="error olahraga small text-danger"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Logo saat ini</label>
+                                    <div>
+                                        <img id="gambar" alt="Logo tim saat ini" class="d-none rounded mb-2" width="100">
+                                        <div id="tanpa-gambar" class="form-text">Belum ada logo.</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="main_logo">Ganti logo (opsional)</label>
+                                    <input type="file" class="form-control" id="main_logo" name="main_logo" accept=".jpg,.jpeg,.png">
+                                    <div class="form-text">JPG, JPEG atau PNG. Maksimal 2 MB. Kosongkan jika logo tetap sama.</div>
+                                    <div class="error logo small text-danger"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                                    <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Ambil ID dari alamat halaman, misalnya edit.html?id=2.
+        let id = new URLSearchParams(window.location.search).get('id');
+
+        // Periksa apakah ID tersedia.
+        if (!id) {
+            $('#pesan').removeClass('d-none').text('ID jadwal tidak ditemukan');
+        } else {
+            // Ambil data lama berdasarkan ID menggunakan GET.
+            $.ajax({
+                url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+                type: 'GET',
+
+                success: function (res) {
+                    // Masukkan data dari server ke dalam form.
+                    let row = res.data;
+
+                    $('#main_lapangan').val(row.lapangan);
+                    $('#main_mulai').val(row.mulai);
+                    $('#main_tim').val(row.tim);
+                    $('#main_durasi').val(row.durasi);
+                    $('#main_olahraga').val(row.olahraga);
+
+                    // Tampilkan logo lama jika tersedia.
+                    if (row.logo_url) {
+                        $('#gambar').attr('src', row.logo_url).removeClass('d-none');
+                        $('#tanpa-gambar').addClass('d-none');
+                    }
+
+                    // Aktifkan tombol setelah data selesai dimuat.
+                    $('#simpan').prop('disabled', false);
+                },
+
+                error: function (xhr) {
+                    $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        }
+
+        // Tangani pengiriman form menggunakan AJAX.
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+
+            // Ambil seluruh isian form termasuk file gambar.
+            let formData = new FormData(this);
+
+            $.ajax({
+                // Kirim perubahan ke update.php berdasarkan ID.
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+
+                beforeSend: function () {
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
