@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubah penitipan</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4" style="max-width: 760px">
+  <h1 class="h3 text-center">Ubah data penitipan</h1>
+  <div class="text-danger text-center mb-2" id="pesan_umum"></div>
+  <form id="form_hewan" class="card card-body" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nama hewan</label>
+        <input type="text" class="form-control" id="hewan" name="titip_hewan">
+        <div class="text-danger small" id="pesan_hewan"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Jenis hewan</label>
+        <select class="form-select" id="jenis" name="titip_jenis">
+          <option value="Kucing">Kucing</option>
+          <option value="Anjing">Anjing</option>
+          <option value="Kelinci">Kelinci</option>
+        </select>
+        <div class="text-danger small" id="pesan_jenis"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Nomor kandang</label>
+        <input type="text" class="form-control" id="kandang" name="titip_kandang">
+        <div class="text-danger small" id="pesan_kandang"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Lama menginap (malam)</label>
+        <input type="text" class="form-control" id="malam" name="titip_malam">
+        <div class="text-danger small" id="pesan_malam"></div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Catatan perawatan</label>
+        <textarea class="form-control" id="perawatan" name="titip_perawatan" rows="3"></textarea>
+        <div class="text-danger small" id="pesan_perawatan"></div>
+      </div>
+      <div class="col-12">
+        <img id="foto_lama" class="img-thumbnail d-none" width="160" alt="Foto saat ini">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Foto hewan (opsional)</label>
+        <input type="file" class="form-control" id="foto" name="titip_foto">
+        <div class="text-danger small" id="pesan_foto"></div>
+      </div>
+      <div class="col-12 text-end">
+        <a href="select.html" class="btn btn-secondary">Kembali</a>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </div>
+  </form>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+// Ambil ID dari alamat halaman, contoh: edit.html?id=1
+const parameterAlamat = new URLSearchParams(window.location.search);
+const idHewan = parameterAlamat.get('id');
+
+// Isi form dengan data lama
+$.ajax({
+  url: base_url + 'select_by_id.php?id=' + idHewan,
+  method: 'GET',
+  success: function (jawaban) {
+    const hewan = jawaban.data;
+    $('#hewan').val(hewan.hewan);
+    $('#jenis').val(hewan.jenis);
+    $('#kandang').val(hewan.kandang);
+    $('#malam').val(hewan.malam);
+    $('#perawatan').val(hewan.perawatan);
+    if (hewan.foto_url != '') {
+      $('#foto_lama').attr('src', hewan.foto_url).removeClass('d-none');
+    }
+  },
+  error: function (balasan) {
+    $('#pesan_umum').text(balasan.responseJSON ? balasan.responseJSON.msg : 'Gagal memuat data.');
+    $('#form_hewan').hide();
+  }
+});
+
+// Saat tombol Simpan ditekan
+$('#form_hewan').submit(function (kejadian) {
+  kejadian.preventDefault(); // halaman tidak dimuat ulang
+  $('.text-danger').text('');
+
+  $.ajax({
+    url: base_url + 'update.php?id=' + idHewan,
+    method: 'POST',
+    data: new FormData(this),
+    processData: false,
+    contentType: false,
+    success: function () {
+      window.location.href = 'select.html';
+    },
+    error: function (balasan) {
+      const jawaban = balasan.responseJSON;
+      if (jawaban && jawaban.errors) {
+        // Tampilkan pesan di bawah input yang salah
+        $.each(jawaban.errors, function (namaKolom, isiPesan) {
+          $('#pesan_' + namaKolom).text(isiPesan);
+        });
+      } else if (jawaban) {
+        $('#pesan_umum').text(jawaban.msg);
+      } else {
+        $('#pesan_umum').text('Server tidak dapat dihubungi.');
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
