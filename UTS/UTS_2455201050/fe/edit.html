@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Setoran Bank Sampah</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Ubah Setoran Bank Sampah</h5>
+                        <a href="select.html" class="btn btn-sm btn-outline-secondary">Kembali</a>
+                    </div>
+                    <div class="card-body">
+                        <div id="alert-box"></div>
+
+                        <form id="form-edit" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label for="setor_penyetor" class="form-label">Nama penyetor</label>
+                                <input type="text" class="form-control" id="setor_penyetor" name="setor_penyetor">
+                                <div class="text-danger small mt-1 error-text" id="err-penyetor"></div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="setor_anggota" class="form-label">Nomor anggota</label>
+                                    <input type="text" class="form-control" id="setor_anggota" name="setor_anggota">
+                                    <div class="text-danger small mt-1 error-text" id="err-anggota"></div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="setor_berat" class="form-label">Berat (gram)</label>
+                                    <input type="text" class="form-control" id="setor_berat" name="setor_berat">
+                                    <div class="text-danger small mt-1 error-text" id="err-berat"></div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="setor_bahan" class="form-label">Jenis bahan</label>
+                                    <select class="form-select" id="setor_bahan" name="setor_bahan">
+                                        <option value="Kertas">Kertas</option>
+                                        <option value="Plastik">Plastik</option>
+                                        <option value="Logam">Logam</option>
+                                        <option value="Kaca">Kaca</option>
+                                    </select>
+                                    <div class="text-danger small mt-1 error-text" id="err-bahan"></div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="setor_kondisi" class="form-label">Kondisi bahan</label>
+                                    <select class="form-select" id="setor_kondisi" name="setor_kondisi">
+                                        <option value="Kering">Kering</option>
+                                        <option value="Basah">Basah</option>
+                                    </select>
+                                    <div class="text-danger small mt-1 error-text" id="err-kondisi"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Foto timbangan saat ini</label>
+                                <div id="preview-lama" class="mb-2 text-muted small">Memuat...</div>
+                                <label for="setor_bukti" class="form-label">Ganti foto timbangan (opsional)</label>
+                                <input type="file" class="form-control" id="setor_bukti" name="setor_bukti">
+                                <div class="text-danger small mt-1 error-text" id="err-bukti"></div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="btn-update">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        $(document).ready(function() {
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get('id');
+
+            if (!id) {
+                $('#alert-box').html('<div class="alert alert-danger">ID setoran tidak ditemukan di URL.</div>');
+                $('#form-edit').hide();
+                return;
+            }
+
+            $.ajax({
+                url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+                type: 'GET',
+                dataType: 'json',
+                success: function(res) {
+                    var d = res.data;
+                    $('#setor_penyetor').val(d.penyetor);
+                    $('#setor_anggota').val(d.anggota);
+                    $('#setor_berat').val(d.berat);
+                    $('#setor_bahan').val(d.bahan);
+                    $('#setor_kondisi').val(d.kondisi);
+
+                    if (d.bukti_url) {
+                        $('#preview-lama').html('<img src="' + $('<div>').text(d.bukti_url).html() + '" alt="Foto lama" style="max-height:110px; border-radius:4px;" class="border">');
+                    } else {
+                        $('#preview-lama').text('Tidak ada foto sebelumnya.');
+                    }
+                },
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Data tidak ditemukan.';
+                    $('#alert-box').html('<div class="alert alert-danger">' + $('<div>').text(msg).html() + '</div>');
+                    $('#form-edit').hide();
+                }
+            });
+
+            $('#form-edit').on('submit', function(e) {
+                e.preventDefault();
+                $('.error-text').text('');
+                $('.form-control, .form-select').removeClass('is-invalid');
+                $('#alert-box').empty();
+
+                var formData = new FormData(this);
+
+                $.ajax({
+                    url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json',
+                    success: function(res) {
+                        window.location.href = 'select.html';
+                    },
+                    error: function(xhr) {
+                        var res = xhr.responseJSON;
+                        if (res && res.errors) {
+                            $.each(res.errors, function(field, message) {
+                                $('#err-' + field).text(message);
+                                $('#setor_' + field).addClass('is-invalid');
+                            });
+                        } else {
+                            var msg = (res && res.msg) ? res.msg : 'Gagal memperbarui data.';
+                            $('#alert-box').html('<div class="alert alert-danger">' + $('<div>').text(msg).html() + '</div>');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
