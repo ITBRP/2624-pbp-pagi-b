@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pendaftaran Lomba Lari</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+    <style>
+        .foto { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+        .foto-kosong { width: 56px; height: 56px; border-radius: 6px; background: #e9ecef; color: #6c757d;
+                       font-size: 11px; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .foto-besar { width: 100%; max-width: 220px; border-radius: 8px; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Pendaftaran Lomba Lari</span>
+        <a class="btn btn-primary btn-sm" href="create.html">+ Tambah Pelari</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div id="detail" class="card shadow-sm mb-4 d-none"></div>
+
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Daftar Peserta</div>
+        <div class="card-body" id="daftar">Memuat data...</div>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
+
+function fotoKecil(r) {
+    return r.potret_url
+        ? '<img class="foto" src="' + esc(r.potret_url) + '" alt="Foto ' + esc(r.pelari) + '">'
+        : '<div class="foto-kosong">Tanpa foto</div>';
+}
+
+function pesanError(xhr) {
+    return (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Tidak dapat terhubung ke server.';
+}
+
+function muatDaftar() {
+    $.ajax({ url: API_URL + 'select.php', method: 'GET', dataType: 'json' })
+    .done(function (res) {
+        var data = res.data;
+        if (!data.length) {
+            $('#daftar').html('<div class="text-center text-muted py-4">Belum ada pendaftaran pelari.</div>');
+            return;
+        }
+        var h = '<div class="table-responsive"><table class="table table-hover align-middle mb-0">' +
+            '<thead><tr><th>Foto</th><th>Nomor dada</th><th>Nama pelari</th><th>Usia</th><th>Jarak</th><th>Komunitas</th><th class="text-end">Aksi</th></tr></thead><tbody>';
+        $.each(data, function (i, r) {
+            h += '<tr>' +
+                '<td>' + fotoKecil(r) + '</td>' +
+                '<td>' + esc(r.nomor) + '</td>' +
+                '<td>' + esc(r.pelari) + '</td>' +
+                '<td>' + esc(r.usia) + '</td>' +
+                '<td>' + esc(r.jarak) + '</td>' +
+                '<td>' + esc(r.komunitas) + '</td>' +
+                '<td class="text-end text-nowrap">' +
+                    '<button class="btn btn-sm btn-outline-secondary btn-detail" data-id="' + r.id + '">Detail</button> ' +
+                    '<a class="btn btn-sm btn-outline-primary" href="edit.html?id=' + r.id + '">Edit</a> ' +
+                    '<button class="btn btn-sm btn-outline-danger btn-hapus" data-id="' + r.id + '" data-nama="' + esc(r.pelari) + '">Hapus</button>' +
+                '</td></tr>';
+        });
+        h += '</tbody></table></div>';
+        $('#daftar').html(h);
+    })
+    .fail(function (xhr) {
+        $('#daftar').html('<div class="alert alert-danger mb-0">Gagal memuat data: ' + esc(pesanError(xhr)) + '</div>');
+    });
+}
+
+// Detail (memakai API select_by_id.php)
+$(document).on('click', '.btn-detail', function () {
+    var id = $(this).data('id');
+    $.ajax({ url: API_URL + 'select_by_id.php?id=' + id, method: 'GET', dataType: 'json' })
+    .done(function (res) {
+        var r = res.data;
+        var gambar = r.potret_url
+            ? '<img class="foto-besar" src="' + esc(r.potret_url) + '" alt="Foto ' + esc(r.pelari) + '">'
+            : '<div class="text-muted">Tanpa foto</div>';
+        $('#detail').removeClass('d-none').html(
+            '<div class="card-header d-flex justify-content-between align-items-center">' +
+                '<span class="fw-semibold">Detail Peserta</span>' +
+                '<button class="btn btn-sm btn-outline-secondary" id="tutup-detail">Tutup</button></div>' +
+            '<div class="card-body"><div class="row g-3">' +
+                '<div class="col-md-3">' + gambar + '</div>' +
+                '<div class="col-md-9"><dl class="row mb-0">' +
+                    '<dt class="col-sm-4">ID</dt><dd class="col-sm-8">' + esc(r.id) + '</dd>' +
+                    '<dt class="col-sm-4">Nama pelari</dt><dd class="col-sm-8">' + esc(r.pelari) + '</dd>' +
+                    '<dt class="col-sm-4">Nomor dada</dt><dd class="col-sm-8">' + esc(r.nomor) + '</dd>' +
+                    '<dt class="col-sm-4">Usia</dt><dd class="col-sm-8">' + esc(r.usia) + ' tahun</dd>' +
+                    '<dt class="col-sm-4">Kategori jarak</dt><dd class="col-sm-8">' + esc(r.jarak) + '</dd>' +
+                    '<dt class="col-sm-4">Komunitas atau tim</dt><dd class="col-sm-8">' + esc(r.komunitas) + '</dd>' +
+                '</dl></div></div></div>'
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    })
+    .fail(function (xhr) { alert('Gagal memuat detail: ' + pesanError(xhr)); });
+});
+
+$(document).on('click', '#tutup-detail', function () { $('#detail').addClass('d-none').empty(); });
+
+// Hapus (dengan konfirmasi)
+$(document).on('click', '.btn-hapus', function () {
+    var id = $(this).data('id');
+    var nama = $(this).data('nama');
+    if (!confirm('Hapus pendaftaran "' + nama + '"?')) return;
+    $.ajax({ url: API_URL + 'delete.php?id=' + id, method: 'DELETE', dataType: 'json' })
+    .done(function () { $('#detail').addClass('d-none').empty(); muatDaftar(); })
+    .fail(function (xhr) { alert('Gagal menghapus: ' + pesanError(xhr)); muatDaftar(); });
+});
+
+muatDaftar();
+</script>
+</body>
+</html>
