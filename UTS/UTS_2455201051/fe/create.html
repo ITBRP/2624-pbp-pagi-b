@@ -1,0 +1,128 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/belajargit-pagi-b/UTS/UTS_2455201051/fe/select.html (sesuaikan nama folder proyek). Klik Tambah Resep. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Resep | UTS PBP Pagi B</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <!-- justify-content-center menempatkan kolom di tengah. Lebarnya mengikuti ukuran layar. -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">UTS PBP Kelas Pagi B</div>
+                        <h1 class="h3 mb-4">Tambah Resep Kedai Kopi</h1>
+                        <!-- Pesan umum muncul di sini. Pesan untuk masing-masing isian muncul di bawah inputnya. -->
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <!-- Atribut name menentukan nama data yang diterima PHP, misalnya seduh_resep. -->
+                        <!-- multipart/form-data memungkinkan pengiriman file. novalidate menonaktifkan validasi bawaan browser. -->
+                        <form id="formResep" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <!-- Atribut for pada label mengarah ke id input agar klik pada label memindahkan fokus ke input. -->
+                                <label class="form-label" for="seduh_minuman">Nama minuman</label>
+                                <input type="text" class="form-control" id="seduh_minuman" name="seduh_minuman">
+                                <!-- Jika API mengirim errors.minuman, jQuery menulis pesannya ke elemen .error.minuman ini. -->
+                                <div class="error minuman small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="seduh_resep">Kode resep</label>
+                                <input type="text" class="form-control" id="seduh_resep" name="seduh_resep">
+                                <div class="error resep small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="seduh_takaran">Takaran kopi (gram)</label>
+                                <input type="text" class="form-control" id="seduh_takaran" name="seduh_takaran">
+                                <div class="error takaran small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="seduh_metode">Metode seduh</label>
+                                <!-- Browser menampilkan teks pilihan. Nilai pada atribut value yang dikirim ke PHP. -->
+                                <select class="form-select" id="seduh_metode" name="seduh_metode">
+                                    <option value="">Pilih metode seduh</option>
+                                    <option value="Tubruk">Tubruk</option>
+                                    <option value="Espreso">Espreso</option>
+                                    <option value="Filter">Filter</option>
+                                </select>
+                                <div class="error metode small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="seduh_langkah">Cara penyajian</label>
+                                <textarea class="form-control" id="seduh_langkah" name="seduh_langkah" rows="3"></textarea>
+                                <div class="error langkah small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="seduh_hasil">Foto sajian (opsional)</label>
+                                <!-- PHP membaca gambar dari $_FILES dan membaca isian teks dari $_POST. -->
+                                <input type="file" class="form-control" id="seduh_hasil" name="seduh_hasil">
+                                <div class="form-text">JPG, JPEG atau PNG. Maksimal 2 MB.</div>
+                                <div class="error hasil small text-danger"></div>
+                            </div>
+                            <!-- Tombol submit memicu proses pengiriman form yang ditangani jQuery di bawah. -->
+                            <button id="simpan" type="submit" class="btn btn-primary">Simpan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Lihat Data</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Tangani pengiriman form saat pengguna menekan tombol Simpan atau Enter pada isian teks.
+        $('#formResep').on('submit', function (kejadian) {
+            // Cegah halaman dimuat ulang karena form akan dikirim lewat AJAX.
+            kejadian.preventDefault();
+            // Di sini this menunjuk ke form. FormData mengumpulkan isian dan gambar berdasarkan atribut name.
+            let dataForm = new FormData(this);
+
+            $.ajax({
+                // Kirim data baru ke create.php dengan POST.
+                url: alamatBackend + 'create.php',
+                type: 'POST',
+                data: dataForm,
+                // processData bernilai false agar jQuery tidak mengubah FormData menjadi teks.
+                processData: false,
+                // Biarkan browser mengatur Content-Type beserta pemisah antarbagian form.
+                contentType: false,
+                // Bersihkan pesan sebelumnya dan matikan tombol sementara agar form tidak terkirim dua kali.
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                // Setelah berhasil, beri tahu pengguna lalu pindah ke daftar agar hasilnya langsung terlihat.
+                success: function (respons) {
+                    alert(respons.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (permintaan) {
+                    // Jika API mengirim status gagal, baca JSON dari permintaan.responseJSON untuk mengetahui penyebabnya.
+                    let respons = permintaan.responseJSON;
+                    if(respons && respons.errors){
+                        // Object.entries memisahkan nama kolom dan pesannya. Jika namaKolom berisi resep, pilih .error.resep.
+                        // Isian lain tidak disentuh, sehingga teks yang sudah ditulis pengguna tetap ada.
+                        Object.entries(respons.errors).forEach(([namaKolom, pesanKesalahan]) => {
+                            $(`.error.${namaKolom}`).text(pesanKesalahan);
+                        });
+                    }else{
+                        // Untuk kesalahan umum, tampilkan pesan API atau pesan cadangan jika respons tidak berisi JSON.
+                        $('#pesan').removeClass('d-none').text(respons?.msg || 'Data gagal disimpan');
+                    }
+                },
+                // Bagian ini berjalan setelah permintaan selesai, baik berhasil maupun gagal. Aktifkan kembali tombol.
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
