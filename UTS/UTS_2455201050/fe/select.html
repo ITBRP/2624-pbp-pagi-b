@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Setoran Bank Sampah</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="mb-0">Setoran Bank Sampah</h3>
+                <small class="text-muted">NIM 2455201050 — Naufal Fadhilah</small>
+            </div>
+            <a href="create.html" class="btn btn-primary">+ Tambah Setoran</a>
+        </div>
+
+        <div id="alert-box"></div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Penyetor</th>
+                                <th>No. Anggota</th>
+                                <th>Berat (gram)</th>
+                                <th>Jenis Bahan</th>
+                                <th>Kondisi</th>
+                                <th>Foto Timbangan</th>
+                                <th style="width: 190px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-setoran">
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Memuat data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Setoran</h5>
+                    <button type="button" class="btn-close" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="isi-detail">
+                    Memuat detail...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        function escapeHtml(text) {
+            return $('<div>').text(text).html();
+        }
+
+        function tampilkanAlert(jenis, pesan) {
+            $('#alert-box').html(
+                '<div class="alert alert-' + jenis + ' alert-dismissible fade show" role="alert">' +
+                escapeHtml(pesan) +
+                '<button type="button" class="btn-close" onclick="$(this).parent().remove()"></button>' +
+                '</div>'
+            );
+        }
+
+        function loadData() {
+            $.ajax({
+                url: base_url + 'select.php',
+                type: 'GET',
+                dataType: 'json',
+                success: function(res) {
+                    var tbody = $('#tabel-setoran');
+                    tbody.empty();
+
+                    if (!res.data || res.data.length === 0) {
+                        tbody.append('<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data setoran bank sampah.</td></tr>');
+                        return;
+                    }
+
+                    $.each(res.data, function(i, item) {
+                        var imgHtml = item.bukti_url
+                            ? '<img src="' + escapeHtml(item.bukti_url) + '" alt="Bukti" style="max-height:70px; border-radius:4px;">'
+                            : '<span class="text-muted small">Tidak ada foto</span>';
+
+                        var row = '<tr>' +
+                            '<td>' + escapeHtml(item.id) + '</td>' +
+                            '<td>' + escapeHtml(item.penyetor) + '</td>' +
+                            '<td><code>' + escapeHtml(item.anggota) + '</code></td>' +
+                            '<td>' + escapeHtml(item.berat) + '</td>' +
+                            '<td>' + escapeHtml(item.bahan) + '</td>' +
+                            '<td>' + escapeHtml(item.kondisi) + '</td>' +
+                            '<td>' + imgHtml + '</td>' +
+                            '<td>' +
+                                '<button class="btn btn-sm btn-info text-white me-1 btn-detail" data-id="' + item.id + '">Detail</button>' +
+                                '<a href="edit.html?id=' + item.id + '" class="btn btn-sm btn-warning me-1">Edit</a>' +
+                                '<button class="btn btn-sm btn-danger btn-hapus" data-id="' + item.id + '" data-nama="' + escapeHtml(item.penyetor) + '">Hapus</button>' +
+                            '</td>' +
+                        '</tr>';
+                        tbody.append(row);
+                    });
+                },
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Gagal memuat data.';
+                    $('#tabel-setoran').html('<tr><td colspan="8" class="text-center text-danger py-4">' + escapeHtml(msg) + '</td></tr>');
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            loadData();
+
+            $(document).on('click', '.btn-detail', function() {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: base_url + 'select_by_id.php?id=' + id,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(res) {
+                        var d = res.data;
+                        var foto = d.bukti_url
+                            ? '<img src="' + escapeHtml(d.bukti_url) + '" class="img-fluid rounded border mt-2">'
+                            : '<p class="text-muted mb-0">Tidak ada foto timbangan</p>';
+
+                        var html =
+                            '<table class="table table-sm mb-2">' +
+                                '<tr><th>ID</th><td>' + escapeHtml(d.id) + '</td></tr>' +
+                                '<tr><th>Nama Penyetor</th><td>' + escapeHtml(d.penyetor) + '</td></tr>' +
+                                '<tr><th>Nomor Anggota</th><td>' + escapeHtml(d.anggota) + '</td></tr>' +
+                                '<tr><th>Berat (gram)</th><td>' + escapeHtml(d.berat) + '</td></tr>' +
+                                '<tr><th>Jenis Bahan</th><td>' + escapeHtml(d.bahan) + '</td></tr>' +
+                                '<tr><th>Kondisi Bahan</th><td>' + escapeHtml(d.kondisi) + '</td></tr>' +
+                            '</table>' +
+                            '<strong>Foto Timbangan:</strong><br>' + foto;
+
+                        $('#isi-detail').html(html);
+                        $('#modalDetail').addClass('show').css('display', 'block').attr('aria-modal', 'true');
+                        $('body').append('<div class="modal-backdrop fade show" id="custom-backdrop"></div>');
+                    },
+                    error: function(xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Gagal mengambil detail.';
+                        tampilkanAlert('danger', msg);
+                    }
+                });
+            });
+
+            $(document).on('click', '#modalDetail .btn-close, #custom-backdrop', function() {
+                $('#modalDetail').removeClass('show').css('display', 'none').removeAttr('aria-modal');
+                $('#custom-backdrop').remove();
+            });
+
+            $(document).on('click', '.btn-hapus', function() {
+                var id   = $(this).data('id');
+                var nama = $(this).data('nama');
+                if (!confirm('Yakin ingin menghapus setoran milik "' + nama + '" (ID: ' + id + ')?')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: base_url + 'delete.php?id=' + id,
+                    type: 'DELETE',
+                    dataType: 'json',
+                    success: function(res) {
+                        tampilkanAlert('success', res.msg || 'Data berhasil dihapus.');
+                        loadData();
+                    },
+                    error: function(xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Gagal menghapus data.';
+                        tampilkanAlert('danger', msg);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
