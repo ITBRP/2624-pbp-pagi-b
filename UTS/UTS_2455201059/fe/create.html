@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tambah Jadwal Jemput</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="mb-3">Tambah Keberangkatan Antar-Jemput</h4>
+
+        <form id="formJadwal" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_halte">Halte awal</label>
+            <select class="form-select" id="jemput_halte" name="jemput_halte">
+              <option value="Stasiun">Stasiun</option>
+              <option value="Terminal">Terminal</option>
+              <option value="Asrama">Asrama</option>
+            </select>
+            <div class="text-danger small" id="err-halte"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_trayek">Kode trayek</label>
+            <input type="text" class="form-control" id="jemput_trayek" name="jemput_trayek" placeholder="12/AB">
+            <div class="text-danger small" id="err-trayek"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_pengemudi">Nama pengemudi</label>
+            <input type="text" class="form-control" id="jemput_pengemudi" name="jemput_pengemudi" placeholder="Eko Pratama">
+            <div class="text-danger small" id="err-pengemudi"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_kuota">Kuota penumpang</label>
+            <input type="text" class="form-control" id="jemput_kuota" name="jemput_kuota" placeholder="12">
+            <div class="text-danger small" id="err-kuota"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_waktu">Waktu berangkat</label>
+            <select class="form-select" id="jemput_waktu" name="jemput_waktu">
+              <option value="Pagi">Pagi</option>
+              <option value="Siang">Siang</option>
+              <option value="Sore">Sore</option>
+            </select>
+            <div class="text-danger small" id="err-waktu"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="jemput_peta">Peta titik jemput (opsional)</label>
+            <input type="file" class="form-control" id="jemput_peta" name="jemput_peta" accept="image/*">
+            <div class="text-danger small" id="err-peta"></div>
+          </div>
+          <div id="pesan" class="mb-3"></div>
+          <button type="submit" class="btn btn-primary" id="btnSimpan">Simpan</button>
+          <a href="select.html" class="btn btn-outline-secondary">Kembali</a>
+        </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+  function tampilError(errors) {
+    $(".text-danger.small").text("");
+    $.each(errors || {}, function (k, v) { $("#err-" + k).text(v); });
+  }
+  function pesan(teks, kelas) {
+    $("#pesan").html("<div class=\"alert alert-" + kelas + " mb-0\"></div>").find("div").text(teks);
+  }
+  $("#formJadwal").on("submit", function (e) {
+    e.preventDefault();
+    var fd = new FormData(this);
+    $("#btnSimpan").prop("disabled", true);
+    $.ajax({
+      url: base_url + "create.php",
+      method: "POST",
+      data: fd,
+      processData: false,
+      contentType: false,
+      dataType: "json"
+    }).done(function () {
+      tampilError({});
+      pesan("Data berhasil ditambahkan. Mengalihkan ke daftar...", "success");
+      setTimeout(function () { window.location.href = "select.html"; }, 800);
+    }).fail(function (xhr) {
+      var r = xhr.responseJSON || {};
+      if (r.errors) { tampilError(r.errors); pesan("Periksa isian yang salah.", "warning"); }
+      else { pesan(r.msg || "Tidak dapat terhubung ke server", "danger"); }
+    }).always(function () { $("#btnSimpan").prop("disabled", false); });
+  });
+</script>
+</body>
+</html>
