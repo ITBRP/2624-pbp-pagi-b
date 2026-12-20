@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar penitipan</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4" style="max-width: 760px">
+  <div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">Penitipan hewan</h1>
+    <a href="create.html" class="btn btn-primary">Tambah data</a>
+  </div>
+  <div class="text-primary mb-2" id="pesan_umum"></div>
+  <div class="card card-body mb-3 d-none" id="kotak_detail">
+    <h2 class="h5">Detail hewan</h2>
+    <img id="detail_foto" class="img-thumbnail mb-2" width="180" alt="Foto hewan">
+    <div id="detail_isi" style="white-space: pre-line"></div>
+    <button type="button" class="btn btn-secondary mt-2" id="tombol_tutup">Tutup</button>
+  </div>
+  <div id="daftar_hewan"></div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function tampilkanError(balasan) {
+  if (balasan.responseJSON) {
+    $('#pesan_umum').text(balasan.responseJSON.msg);
+  } else {
+    $('#pesan_umum').text('Server tidak dapat dihubungi.');
+  }
+}
+
+// Membuat satu kotak untuk satu hewan
+function buatKartu(hewan) {
+  const kartu = $('<div class="card card-body mb-2"></div>');
+  if (hewan.foto_url != '') {
+    const gambar = $('<img class="img-thumbnail mb-2" width="90" alt="Foto hewan">');
+    gambar.attr('src', hewan.foto_url);
+    kartu.append(gambar);
+  }
+
+  // .text() dipakai agar isian pengguna tidak dibaca sebagai kode HTML
+  const judul = $('<strong></strong>').text(hewan.hewan);
+  const keterangan = $('<div class="mb-2"></div>').text(hewan.jenis + ', kandang ' + hewan.kandang + ', ' + hewan.malam + ' malam');
+
+  const tombolDetail = $('<button type="button" class="btn btn-sm btn-info me-1">Detail</button>');
+  tombolDetail.click(function () {
+    lihatDetail(hewan.id);
+  });
+  const tombolUbah = $('<a class="btn btn-sm btn-warning me-1">Ubah</a>');
+  tombolUbah.attr('href', 'edit.html?id=' + hewan.id);
+  const tombolHapus = $('<button type="button" class="btn btn-sm btn-danger">Hapus</button>');
+  tombolHapus.click(function () {
+    hapusData(hewan.id, hewan.hewan);
+  });
+
+  const barisTombol = $('<div></div>').append(tombolDetail, tombolUbah, tombolHapus);
+  kartu.append(judul, keterangan, barisTombol);
+  return kartu;
+}
+
+function muatDaftar() {
+  $.ajax({
+    url: base_url + 'select.php',
+    method: 'GET',
+    success: function (jawaban) {
+      $('#daftar_hewan').empty();
+      if (jawaban.data.length == 0) {
+        $('#daftar_hewan').text('Belum ada hewan yang dititipkan.');
+      }
+      $.each(jawaban.data, function (urutan, hewan) {
+        $('#daftar_hewan').append(buatKartu(hewan));
+      });
+    },
+    error: tampilkanError
+  });
+}
+
+function lihatDetail(idHewan) {
+  $.ajax({
+    url: base_url + 'select_by_id.php?id=' + idHewan,
+    method: 'GET',
+    success: function (jawaban) {
+      const hewan = jawaban.data;
+      $('#detail_isi').text(
+        'Nama: ' + hewan.hewan + '\n' +
+        'Jenis: ' + hewan.jenis + '\n' +
+        'Kandang: ' + hewan.kandang + '\n' +
+        'Lama menginap: ' + hewan.malam + ' malam\n' +
+        'Perawatan: ' + hewan.perawatan
+      );
+      if (hewan.foto_url != '') {
+        $('#detail_foto').attr('src', hewan.foto_url).removeClass('d-none');
+      } else {
+        $('#detail_foto').addClass('d-none');
+      }
+      $('#kotak_detail').removeClass('d-none');
+      window.scrollTo(0, 0);
+    },
+    error: tampilkanError
+  });
+}
+
+function hapusData(idHewan, namaHewan) {
+  const yakin = confirm('Hapus data ' + namaHewan + '?');
+  if (!yakin) {
+    return;
+  }
+  $.ajax({
+    url: base_url + 'delete.php?id=' + idHewan,
+    method: 'DELETE',
+    success: function (jawaban) {
+      $('#pesan_umum').text(jawaban.msg);
+      $('#kotak_detail').addClass('d-none');
+      muatDaftar();
+    },
+    error: tampilkanError
+  });
+}
+
+$('#tombol_tutup').click(function () {
+  $('#kotak_detail').addClass('d-none');
+});
+
+muatDaftar();
+</script>
+</body>
+</html>
