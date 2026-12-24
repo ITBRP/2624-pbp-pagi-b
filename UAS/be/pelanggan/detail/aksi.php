@@ -7,6 +7,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 // Tabel pelanggan. Parameter id, telepon, alamat.
-// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/aksi.php.
+// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/catatan.php.
 http_response_code(501);
 echo json_encode(['status'=>'error','msg'=>'PB-040 belum diimplementasikan.']);
