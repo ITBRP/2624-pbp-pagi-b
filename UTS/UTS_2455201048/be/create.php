@@ -119,31 +119,46 @@ if ($adaFotoBaru) {
     }
 }
 
-// Amankan teks sebelum dimasukkan ke perintah SQL (tanda kutip tidak merusak query)
-$namaAman = $koneksi->real_escape_string($namaHewan);
-$catatanAman = $koneksi->real_escape_string($catatanPerawatan);
+// INSERT menambah satu baris. Setiap tanda tanya menampung nilai untuk satu kolom.
+$sql = "
+    INSERT INTO penitipan_hewan (hewan, jenis, kandang, malam, perawatan, foto)
+    VALUES (?, ?, ?, ?, ?, ?)
+";
 
-$berhasil = $koneksi->query("INSERT INTO penitipan_hewan (hewan, jenis, kandang, malam, perawatan, foto)
-    VALUES ('$namaAman', '$jenisHewan', '$nomorKandang', $lamaMenginap, '$catatanAman', '$namaFoto')");
-if (!$berhasil) {
+// mysqli_prepare menyiapkan pola query. Nilai dikirim terpisah agar diperlakukan sebagai data.
+$stmt = mysqli_prepare($koneksi, $sql);
+// Mulai dengan false agar kegagalan menyiapkan query juga ditangani pemeriksaan di bawah.
+$hasil = false;
+if ($stmt) {
+    // Isi tanda tanya sesuai urutan kolom. Nilai pertama masuk ke kolom hewan.
+    $hasil = mysqli_stmt_execute($stmt, [$namaHewan, $jenisHewan, $nomorKandang, $lamaMenginap, $catatanPerawatan, $namaFoto]);
+}
+
+// Jika query gagal, hapus gambar baru yang telanjur diunggah
+if (!$hasil) {
     if ($adaFotoBaru) {
         unlink('assets/img/' . $namaFoto);
     }
     kirimRespons(500, ['status' => 'error', 'msg' => 'Server error']);
 }
-$idHewan = $koneksi->insert_id;
 
-// Baca lagi data yang tersimpan untuk dikirim sebagai jawaban
-$hasil = $koneksi->query("SELECT * FROM penitipan_hewan WHERE id = $idHewan");
-if (!$hasil) {
-    kirimRespons(500, ['status' => 'error', 'msg' => 'Server error']);
+// Database menyimpan nama file. Susun URL lengkap agar browser bisa menampilkan gambar.
+$urlFoto = '';
+if ($namaFoto != '') {
+    $urlFoto = $base_url . 'assets/img/' . rawurlencode($namaFoto);
 }
-$dataHewan = $hasil->fetch_assoc();
-$dataHewan['id'] = (int) $dataHewan['id'];
-$dataHewan['malam'] = (int) $dataHewan['malam'];
-$dataHewan['foto_url'] = '';
-if ($dataHewan['foto'] != '') {
-    $dataHewan['foto_url'] = $base_url . 'assets/img/' . rawurlencode($dataHewan['foto']);
-} 
 
-kirimRespons(201, ['status' => 'success', 'msg' => 'Process success', 'data' => $dataHewan]);
+kirimRespons(201, [
+    'status' => 'success',
+    'msg' => 'Data penitipan berhasil ditambahkan!',
+    'data' => [
+        'id' => $koneksi->insert_id,
+        'hewan' => $namaHewan,
+        'jenis' => $jenisHewan,
+        'kandang' => $nomorKandang,
+        'malam' => $lamaMenginap,
+        'perawatan' => $catatanPerawatan,
+        'foto' => $namaFoto,
+        'foto_url' => $urlFoto
+    ]
+]);
