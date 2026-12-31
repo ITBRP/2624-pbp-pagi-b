@@ -1,0 +1,48 @@
+# Petunjuk UAS
+
+**Rental Mobil · Pagi B · PBP 2026**  
+16 fitur untuk 16 mahasiswa. Setiap mahasiswa mengerjakan empat Issue pada satu fitur dari API sampai tampilan. [Cari Issue kelas](https://github.com/ITBRP/2624-pbp-pagi-b/issues) dan gunakan filter `assignee:@me` sesudah dosen menetapkan akun.
+
+## Mulai dari sini
+
+1. Pastikan pekerjaan lokal aman. Dari repo kelas jalankan `git fetch origin`, `git switch master` lalu `git pull --ff-only origin master`. Untuk salinan baru di htdocs gunakan `git clone -b master https://github.com/ITBRP/2624-pbp-pagi-b.git`.
+2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.1+, mysqli dan mbstring. Di [phpMyAdmin](http://localhost/phpmyadmin/) buat **database kosong** `uas_pbp26_pb` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
+3. Buka [aplikasi lokal](http://localhost/2624-pbp-pagi-b/UAS/) dan sesuaikan nama folder maupun port. Isi koneksi MySQL dan akun latihan, lalu klik **Buat tabel dan akun**. Login dengan akun petugas. Aplikasi ini untuk localhost.
+4. Coba **Catatan petugas** di beranda. Tambah, baca, ubah dan hapus catatan. Klik **Cetak / Simpan PDF** dan pilih **Simpan sebagai PDF**. Contoh ini memakai tabel latihan terpisah.
+5. Buka [Petunjuk UAS di localhost](http://localhost/2624-pbp-pagi-b/UAS/baca-petunjuk.html) atau klik **Petunjuk** di aplikasi untuk melihat peta Issue, acuan UI, cara kerja Git, Postman dan penyelesaian masalah.
+
+## Struktur dan cara kerja
+
+- `be/assets/env.php` dibuat saat instalasi. Jika izin tulis terbatas, salin `env-contoh.php` di folder yang sama menjadi `env.php` lalu sesuaikan. Jangan commit berkas lokal ini.
+- `fe/assets/env.js` menyimpan alamat API relatif dan contoh menu. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
+- `be/contoh/catatan.php` dan `fe/contoh/` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
+- Selama M1, uji API dengan sesi login. HTTP 501 berarti file tugas belum diimplementasikan. Akses langsung fitur dari peta tugas tetap tersedia.
+- Saat M2, hapus komentar `<!-- MENU NONAKTIF -->` di baris pertama file baca milikmu. Muat ulang agar menu muncul. Cukup edit file yang ditunjuk Issue.
+- Setiap minggu buat satu branch dari master terbaru sesuai nama di Issue. Buat satu PR ke **master** dengan kode, nomor Issue dan bukti uji. Hindari data pribadi, sandi, cookie dan env lokal. Setelah review dan merge, dosen menutup Issue.
+- Setiap kartu bernilai 25% dari paket individu. Sertakan bukti hasil normal, kasus batas atau gagal, dan perbandingan dengan sumber data. M5 untuk integrasi serta revisi.
+
+### Urutan demonstrasi per minggu
+
+Instalasi, data awal, login, logout, navigasi, dan contoh API sudah tersedia di branch master. Setelah login, buka **Cek API minggu 1** di beranda. Jalankan pemeriksaan pada salinan kelas yang sudah memuat PR mahasiswa. Tampilan ini membaca API lokal, bukan nilai mahasiswa.
+
+| Minggu | Hasil yang bisa diperiksa |
+|---|---|
+| 1 | GET berfungsi di atas data contoh. Periksa status, kunci JSON, dan jumlah baris. Frontend mahasiswa belum diperlukan. |
+| 2 | Data yang sama tampil di browser. Uji filter, data kosong dan pesan kesalahan. |
+| 3 | Uji aksi melalui Postman. Periksa perubahan data, penolakan input dan angka rekap sebelum membuat UI aksi. |
+| 4 | Jalankan tindakan dari browser. Muat ulang dan cocokkan hasil dengan database dan laporan. |
+| 5 | Uji alur kelas dari masuk sampai keluar. Perbaiki regresi serta integrasikan sisa PR. |
+
+Mahasiswa dapat bekerja paralel memakai data awal. Urutkan demo di tiap minggu dari atas ke bawah pada tabel ini. Lakukan uji hapus pada data latihan tanpa relasi setelah demo transaksi. Jangan hapus data yang diperlukan kelompok lain.
+
+| Prioritas | M1 | M2 | M3 | M4 |
+|---|---|---|---|---|
+| 1. Akun | PB-001 – PB-002 | PB-017 – PB-018 | PB-033 – PB-034 | PB-049 – PB-050 |
+| 2. Mobil dan pelanggan | PB-003 – PB-009 | PB-019 – PB-025 | PB-035 – PB-041 | PB-051 – PB-057 |
+| 3. Sewa, kembali dan servis | PB-010 – PB-014 | PB-026 – PB-030 | PB-042 – PB-046 | PB-058 – PB-062 |
+| 4. Laporan | PB-015 – PB-016 | PB-031 – PB-032 | PB-047 – PB-048 | PB-063 – PB-064 |
+
+**Uji penerimaan akhir** · Pilih mobil dan pelanggan. Sewa mobil seharga Rp350.000 per hari selama dua hari. Tolak sewa ganda, kembalikan tepat waktu, lalu cocokkan biaya Rp700.000 dengan laporan pendapatan.
+
+
+Simpan laporan transaksi sebagai PDF, cocokkan angka dengan data sumber, lalu uji logout dan akses API tanpa sesi.
