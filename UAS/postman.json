@@ -1,0 +1,628 @@
+{
+  "info": {
+    "name": "UAS PB · Rental Mobil",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Gunakan tombol Unduh koleksi di petunjuk.html agar alamat server terisi otomatis. Kirim 01 Login, lalu 02 Coba API contoh. Jalankan satu request sesuai kartu. Untuk POST dan DELETE isi data latihan sendiri."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{uas_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "uas_api",
+      "value": ""
+    },
+    {
+      "key": "uas_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login",
+      "request": {
+        "method": "POST",
+        "url": "{{uas_api}}/auth/login.php",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "username",
+              "type": "text",
+              "value": "admin"
+            },
+            {
+              "key": "password",
+              "type": "text",
+              "value": "admin"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('uas_token');",
+              "pm.test('Login berhasil dan token disimpan', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const token = pm.response.json().data.token;",
+              "    pm.expect(token).to.be.a('string').and.have.lengthOf(64);",
+              "    pm.collectionVariables.set('uas_token', token);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('uas_token');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Coba API contoh",
+      "request": {
+        "method": "GET",
+        "url": "{{uas_api}}/contoh/baca.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API menerima token', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().status).to.eql('success');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API baca",
+      "item": [
+        {
+          "name": "PB-001 Profil saya",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/akun/profil/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-002 Riwayat login",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/akun/aktivitas/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-003 Daftar armada",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/mobil/katalog/baca.php?q=Avanza",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-004 Detail kendaraan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/mobil/detail/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-005 Armada tanpa foto",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/mobil/foto/baca.php?q=Avanza",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-006 Mobil tanpa transaksi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/mobil/hapus/baca.php?q=Innova",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-007 Daftar pelanggan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pelanggan/daftar/baca.php?q=Dina",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-008 Detail pelanggan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pelanggan/detail/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-009 Pelanggan tanpa sewa",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pelanggan/hapus/baca.php?q=Beni",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-010 Armada tersedia",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/sewa/baru/baca.php?transmisi=Manual",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-011 Sewa aktif",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/sewa/durasi/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-012 Transaksi belum selesai",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/kembali/proses/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-013 Mobil perlu servis",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/servis/jadwal/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-014 Servis berjalan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/servis/selesai/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-015 Statistik armada",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/armada/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-016 Pendapatan harian",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/pendapatan/baca.php",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "API aksi",
+      "item": [
+        {
+          "name": "PB-033 Perbarui profil",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/akun/profil/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-034 Ganti password",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/akun/aktivitas/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "password_lama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "password_baru",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "ulangi",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-035 Tambah mobil",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/mobil/katalog/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nomor_polisi",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "model",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "transmisi",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tarif_per_hari",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-036 Edit tarif dan model",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/mobil/detail/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "model",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tarif_per_hari",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-037 Unggah foto",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/mobil/foto/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-038 Hapus kendaraan",
+          "request": {
+            "method": "DELETE",
+            "url": "{{uas_api}}/mobil/hapus/aksi.php?id=",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-039 Tambah pelanggan",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/pelanggan/daftar/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kode_pelanggan",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "nama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "alamat",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-040 Edit kontak",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/pelanggan/detail/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "alamat",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-041 Hapus pelanggan",
+          "request": {
+            "method": "DELETE",
+            "url": "{{uas_api}}/pelanggan/hapus/aksi.php?id=",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-042 Catat penyewaan",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/sewa/baru/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "pelanggan_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "mobil_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_mulai",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "durasi_hari",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-043 Perpanjang sewa",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/sewa/durasi/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tambahan_hari",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-044 Catat pengembalian",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/kembali/proses/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "penyewaan_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_kembali",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "kondisi",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-045 Mulai servis",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/servis/jadwal/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "mobil_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_mulai",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "keluhan",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-046 Selesaikan servis",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/servis/selesai/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_selesai",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "biaya",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PB-047 Cetak pemakaian mobil",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/armada/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        },
+        {
+          "name": "PB-048 Cetak pendapatan periode",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/pendapatan/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{uas_api}}/auth/logout.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200, 401].includes(pm.response.code)) pm.collectionVariables.unset('uas_token');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
