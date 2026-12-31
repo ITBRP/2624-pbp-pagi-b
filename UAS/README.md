@@ -1,51 +1,37 @@
 # Petunjuk UAS
 
-**Rental Mobil · Pagi B · PBP 2026**  
-16 fitur untuk 16 mahasiswa. Setiap mahasiswa mengerjakan empat Issue pada satu fitur dari API sampai tampilan. [Cari Issue kelas](https://github.com/ITBRP/2624-pbp-pagi-b/issues) dan gunakan filter `assignee:@me` sesudah dosen menetapkan akun.
+**Rental Mobil · Pagi B · PBP 2026**
 
-## Mulai dari sini
+## 1. Instalasi proyek
 
-1. Gunakan branch awal `master`. Nama branch tugas tercantum di setiap Issue.
-2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.0+, mysqli dengan mysqlnd dan mbstring. Di phpMyAdmin buat **database kosong** `uas_pbp26_pb` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
-3. Salin `fe/assets/env-contoh.js` menjadi `fe/assets/env.js` tanpa mengubah isinya. Salin `be/assets/env-contoh.php` menjadi `be/assets/env.php`. Sesuaikan hanya bila MySQL berbeda dari XAMPP standar. Pertahankan konfigurasi lokal yang sudah cocok.
-4. Buka `UAS/install.php` sekali, termasuk untuk proyek lama. Installer menambahkan tabel token tanpa menghapus data. Gunakan akun latihan awal `admin` / `admin` atau sandi yang sudah diubah.
-5. Buka **Data master → Merek Mobil**. Cari Toyota, tambah Suzuki, ubah, cetak PDF dan hapus data latihanmu. Gunakan alamat server yang sama selama latihan.
+Jalankan Apache dan MySQL di XAMPP (PHP 8.0+). Letakkan [repo kelas](https://github.com/ITBRP/2624-pbp-pagi-b) versi terbaru `master` di `htdocs`. Di phpMyAdmin, buat database kosong `uas_pbp26_pb` dengan `utf8mb4` atau gunakan database proyek yang sudah ada.
 
-## Login manual di Postman
+## 2. Konfigurasi proyek
 
-Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap sesuai komputer kamu. Buat request sendiri di setiap tab Postman.
+1. Di `UAS/fe/assets/`, salin `env-contoh.js` menjadi `env.js`. Untuk XAMPP standar, cukup salin.
+2. Di `UAS/be/assets/`, salin `env-contoh.php` menjadi `env.php`. Sesuaikan bila koneksi MySQL atau nama database berbeda. Pertahankan konfigurasi yang sudah berfungsi.
+3. Buka `UAS/install.php` lewat Apache. Installer menambahkan tabel yang belum ada tanpa menghapus data atau mengganti sandi lama.
 
-1. **POST `be/auth/login.php` · tanpa token**. Pilih **No Auth**. Di **Body → form-data**, buat dua baris Text untuk `username` dan `password`. Nilai awal keduanya `admin`. Klik **Send** dan salin nilai `data.token` tanpa tanda petik. [Isian login](acuan/postman-login.jpg) · [Nilai token yang disalin](acuan/postman-respons.jpg).
-2. **GET `be/auth/status.php` · wajib login**. Di tab baru, pilih **Authorization → Bearer Token**. Tempel nilai tadi ke **Token** tanpa mengetik kata Bearer. Klik **Send**. Pastikan HTTP 200 dan `masuk` bernilai `true`. [Kolom Bearer Token](acuan/postman-token.jpg) · [Hasil pemeriksaan](acuan/postman-status.jpg).
-3. **API tugas · wajib login**. Buat request baru sesuai metode dan endpoint di Issue. Pasang Bearer Token pada setiap request. Isi Params dan Body sesuai kartu, lalu cocokkan hasilnya. Coba **No Auth** untuk menguji penolakan HTTP 401.
-4. **POST `be/auth/logout.php` · wajib login**. Kirim dengan token tanpa Body. Token yang sudah dipakai logout atau berumur 8 jam harus diganti dengan hasil login baru.
+## 3. Login
 
-Token pada gambar sudah dicabut. Gunakan token sendiri dan rahasiakan selama pengujian.
+### Frontend
 
-Di API pribadi gunakan `../../assets/cek-token.php` untuk memperoleh `$pengguna_id`. Frontend mengirim token otomatis pada permintaan jQuery ke `base_url`. Konfigurasi standar tidak perlu diedit. Khusus dua server lokal berbeda, isi `uasBackend` di salinan `env.js` dengan URL lengkap folder API berakhiran `/be/`. Frontend dan backend sama-sama menggunakan Apache dan PHP.
+Masuk lewat halaman `UAS/` dengan akun awal `admin` / `admin` atau sandi terbaru. Template mengirim token otomatis saat memanggil API dengan jQuery dan `base_url`.
 
-## Struktur dan cara kerja
+### Login manual di Postman
 
-- Jangan commit `be/assets/env.php`. Gunakan data latihan untuk screenshot.
-- `fe/assets/env.js` dan `be/assets/env.php` adalah file lokal yang diabaikan Git. Menu bersama ada di `fe/assets/menu.js`. Jangan simpan kata sandi di JavaScript. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
-- `be/contoh/baca.php`, `be/contoh/aksi.php`, `fe/contoh/baca.html` dan `fe/contoh/aksi.html` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
-- Buat folder dan file sesuai Issue. Setelah membuat `fe/…/baca.html`, muat ulang aplikasi agar menu muncul. Tambahkan file aksi pada folder fitur yang sama.
-- Gunakan checklist pengerjaan dan pengujian di setiap Issue. Samarkan data pribadi, token dan sandi. Tiap Issue berbobot 25% dari paket individu.
+Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap di komputer kamu. Login di browser terpisah dari Postman.
 
-### Alur pengerjaan
+**Saat membuat endpoint**, letakkan kode berikut di awal setiap file PHP sesuai struktur folder pada card, misalnya `UAS/be/akun/profil/baca.php`.
 
-Keempat tugas boleh diselesaikan dalam satu hari. Gunakan API baca untuk menampilkan data, kemudian hubungkan API aksi dengan formulir atau cetakan. Uji hasilnya bersama sebelum menyerahkan PR. Gunakan data latihan untuk penghapusan.
+```php
+<?php
+require_once __DIR__ . '/../../assets/cek-token.php';
+```
 
-Pilih **Pengujian API mahasiswa → Cek API baca** di beranda untuk memeriksa bentuk respons. Bandingkan isinya dengan data sumber dan contoh JSON di Issue.
+Folder `be` tidak otomatis melindungi file baru. `cek-token.php` memeriksa token dan menyediakan `$pengguna_id` jika valid. Tanpa token, `GET be/auth/status.php` mengembalikan **401 Unauthorized** dengan pesan “Silakan masuk kembali.”
 
-| Prioritas | API baca | Tampilan baca | API aksi | Tampilan aksi |
-|---|---|---|---|---|
-| 1. Akun | PB-001 – PB-002 | PB-017 – PB-018 | PB-033 – PB-034 | PB-049 – PB-050 |
-| 2. Mobil dan pelanggan | PB-003 – PB-009 | PB-019 – PB-025 | PB-035 – PB-041 | PB-051 – PB-057 |
-| 3. Sewa, kembali dan servis | PB-010 – PB-014 | PB-026 – PB-030 | PB-042 – PB-046 | PB-058 – PB-062 |
-| 4. Laporan | PB-015 – PB-016 | PB-031 – PB-032 | PB-047 – PB-048 | PB-063 – PB-064 |
+1. **Login tanpa token**. Kirim `POST be/auth/login.php` dengan **No Auth**. Di **Body → form-data**, isi `username` dan `password` sebagai Text. Klik **Send**, lalu salin nilai `data.token` tanpa tanda petik. [Isian login](acuan/postman-login.jpg) · [Token yang disalin](acuan/postman-respons.jpg)
+2. **Pasang token pada setiap request**. Buat `GET be/auth/status.php`. Pilih **Authorization → Bearer Token** dan tempel nilainya di **Token** tanpa awalan Bearer. Klik **Send**. Hasilnya **200 OK** dan `masuk` bernilai `true`. [Kolom Token](acuan/postman-token.jpg) · [Hasil login](acuan/postman-status.jpg)
 
-**Uji penerimaan akhir** · Pilih mobil dan pelanggan. Sewa mobil seharga Rp350.000 per hari selama dua hari. Tolak sewa ganda, kembalikan tepat waktu, lalu cocokkan biaya Rp700.000 dengan laporan pendapatan.
-
-
-Simpan laporan transaksi sebagai PDF, cocokkan angka dengan data sumber, lalu uji logout dan akses API tanpa token.
+Pakai token hasil login sendiri pada setiap endpoint sesuai card. Setelah logout atau lewat 8 jam, login kembali dan ganti token lama.
